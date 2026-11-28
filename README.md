@@ -2,21 +2,33 @@
 
 A revenue management system for a fictional Munich operator: a 45-room boutique hotel and 30 serviced apartments, run on Apaleo (PMS) and Channex (channel manager), with a BigQuery + dbt + Airflow pipeline for daily pickup, pace vs. same time last year, forecasts, rate-parity checks and a monthly owner report.
 
-**Status:** work in progress (phase 1 of 6: planning and setup).
+**Status:** work in progress (phase 2 of 6: historical analysis).
 
 ## For hoteliers
 *Coming soon: what this system answers, in plain language.*
 
 ## For technical readers
-*Coming soon: architecture, data model, how to run it.*
+*Architecture diagram and setup instructions: coming soon.*
 
 Stack: BigQuery · dbt · Airflow (Docker) · Python · Data Studio · Apaleo · Channex
+
+### Prerequisites
+Google Cloud CLI 594 (incl. `bq`) · Python 3.12 · dbt-core and dbt-bigquery (versions pinned in `requirements.txt`)
+
+### Data model highlights
+- **On-the-books history** (stay date × as-of date) as the core model: rebuilt from booking and cancellation dates for the historical data; captured nightly from Apaleo for the live demo. This is what pickup, pace vs. same time last year and forecasts are built on. Cancelled bookings leave the books on their cancellation date; no-shows stay on until arrival (the dataset's cancel flag covers both, so the reservation status is used instead). Only each booking's final version is available, so date changes are not visible.
+- **Explainable pricing rules with a backtest** against 2015–2017: recommended vs. actual ADR.
+- **Hotel and serviced apartments measured separately**: RevPAR for rooms, RevPAU and length-of-stay mix for apartments.
+- **Cost-aware BigQuery**: fact tables partitioned by stay date and clustered by hotel and channel; per-query cost cap in dbt.
+
+### Running costs
+Airflow runs locally in Docker to show orchestration. For a real independent hotel, a leaner setup (BigQuery scheduled queries, or Cloud Run with Cloud Scheduler) would keep running costs close to zero; managed Airflow (Cloud Composer) would be oversized.
 
 ## Data
 
 Hotel Booking Demand datasets: Antonio, N., de Almeida, A., & Nunes, L. (2019). *Data in Brief*, 22, 41–49. https://doi.org/10.1016/j.dib.2018.11.126
 
-Real booking data from two hotels in Portugal (arrivals July 2015 – August 2017), used for analysis and to give the fictional Munich properties realistic booking patterns.
+Real booking data from two single hotels in Portugal, one city hotel and one resort hotel (arrivals July 2015 – August 2017), used for analysis and to give the fictional Munich properties realistic booking patterns.
 
 The source blocks automated downloads. To reproduce:
 1. Download `mmc2.zip` (Appendix A) from https://pmc.ncbi.nlm.nih.gov/articles/PMC6297060/
@@ -28,12 +40,28 @@ The source blocks automated downloads. To reproduce:
 | H1.csv (resort hotel) | 40,060 | `6f38fda13794fd6cf6547d2432ffb79666200000eb45fd09e4b97fe49519a6ab` |
 | H2.csv (city hotel) | 79,330 | `5107090ffdc5585a9e18299801e9d85c3b459c235542882183a502a73ef63c4d` |
 
-Row counts reconciled against the publication (40,060 + 79,330 = 119,390).
+Row counts reconciled against the publication (40,060 + 79,330 = 119,390), again after loading into BigQuery, and again by reservation status.
 
 Verify with `shasum -a 256 -c data_checksums.sha256` (macOS), `sha256sum -c data_checksums.sha256` (Linux) or `Get-FileHash -Algorithm SHA256` (Windows).
 
+## Findings so far
+
+| Hotel | Bookings | Cancelled | No-shows |
+| --- | --- | --- | --- |
+| City hotel | 79,330 | 40.6% | 1.2% |
+| Resort hotel | 40,060 | 27.0% | 0.7% |
+
+The city hotel's cancellation rate matches the European average of its time: a D-Edge study of 680 European hotels reported 39.6% in 2018 (peak 41.3% in 2017), with direct website bookings at 18.2% ([source](https://www.phocuswire.com/Hotel-distribution-market-share-distribution-analysis)).
+
+**Cancellations vs. no-shows.** The dataset's cancel flag covers both. Cancelled bookings leave the books on their cancellation date; no-shows stay until arrival. Same-day cancellations without a deposit (likely released non-guaranteed holds) are rare in this data and flagged separately.
+
+**Non-refundable block releases.** 40% of the city hotel's cancellations are "non-refundable" bookings, almost all from groups and tour operators, released well before arrival. Guests forfeiting payment at this scale is implausible, so these are treated as planned block releases and flagged separately (resort: same pattern, 15% of cancellations).
+
+**Data quality.** Text values in the source files are padded with invisible spaces to a fixed width (likely an export from fixed-length database columns), and missing values are written as the text "NULL". Both are cleaned in the staging layer and covered by tests.
+
+**ADR.** Treated as room revenue, as defined by the source. Whether package rates (e.g. half board) were split into room and meal components cannot be verified; the gap between half-board and bed-and-breakfast stays (about 14 per night in the city hotel) does not suggest that full meal values are included.
+
+**Limits of the data.** Each file covers a single hotel: consistent for describing that hotel, but not a basis for general statements about city vs. resort hotels. The project transfers methods to Munich, not rates. Rates are only reported where the underlying count is meaningful.
+
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
-
-##Prerequisites
-Google Cloud CLI 594 (incl. bq) · Python 3.12 · dbt-bigquery (version pinned in requirements.txt)
