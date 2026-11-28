@@ -46,3 +46,62 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** H1 and H2 are loaded into `raw.h1_bookings` and `raw.h2_bookings` with every column as STRING; trimming, NULL handling and type casts happen in dbt staging.
 **Why:** The source pads values with spaces and writes NULL as text, so type autodetection is unreliable. Raw stays an exact copy of the source, loads never fail on odd values, and every conversion is visible SQL covered by tests (ELT pattern).
 **Considered:** `--autodetect` (risk of wrong types); a hand-written schema file at load time (explicit, but duplicates the typing logic that belongs in staging).
+
+## 010 – On-the-books: rebuilt in track A, snapshotted in track B (2026-11-27)
+**Decision:** The on-the-books table (stay date × as-of date) is the core model. Track A rebuilds it with date logic (booking date = arrival − lead time; cancellation date = reservation status date). Track B captures live changes: a dbt snapshot of Apaleo rates (rate change log) and a nightly append of on-the-books per as-of date.
+**Why:** Track A's data is frozen history, so a dbt snapshot would record nothing. Track B's data changes daily, which is exactly what snapshots are for.
+**Considered:** dbt snapshots everywhere; no history table (no pickup or pace possible).
+
+## 011 – Historical dates are not shifted (2026-11-27)
+**Decision:** Track A keeps its real 2015–2017 dates. Track B provides the current-dated demo.
+**Why:** Moving real historical data silently would be misleading, and holidays (e.g. Easter) would no longer line up.
+**Considered:** Shifting all dates to the present (if ever needed: a labelled reporting column only, shifted by multiples of 364 days to keep weekdays).
+
+## 012 – Partitioned and clustered fact tables, query cost cap (2026-11-27)
+**Decision:** Fact tables are partitioned by `stay_date` and clustered by hotel and channel; dbt sets `maximum_bytes_billed`.
+**Why:** Queries read only the dates and rows they need; a runaway query is refused before it costs money. The saving is small at this data size; the practice scales.
+**Considered:** Unpartitioned tables.
+
+## 013 – Explainable rule-based pricing with a backtest (2026-11-27)
+**Decision:** Price recommendations come from transparent rules (pace vs. STLY, lead time, day of week, events, floor and ceiling) and are backtested against the 2015–2017 history: recommended vs. actual ADR and estimated revenue difference.
+**Why:** Revenue managers trust rules they can explain to an owner; a backtest shows what the rules would have done.
+**Considered:** A machine-learning price model (harder to explain, and the data shows only bookings, not lost demand).
+
+## 014 – Separate KPIs for serviced apartments (2026-11-27)
+**Decision:** Apartments are reported with RevPAU and length-of-stay mix, next to (not merged with) hotel KPIs.
+**Why:** Longer stays and unit-based inventory make RevPAR alone misleading for apartments.
+**Considered:** One combined KPI set for both properties.
+
+## 015 – Airflow in Docker for the portfolio, lean hosting for production (2026-11-27)
+**Decision:** The project runs Airflow locally in Docker; the README documents a lean production option.
+**Why:** Airflow shows orchestration skills. For a real 45-room hotel, BigQuery scheduled queries or Cloud Run + Cloud Scheduler would cost almost nothing, while managed Airflow (Cloud Composer) would be too expensive.
+**Considered:** Cloud Composer.
+
+## 016 – On-the-books rule: cancellations leave, no-shows stay until arrival (2026-11-27)
+**Decision:** A booking is on the books for as-of date *d* when it was made on or before *d* (booking date = arrival − lead time) and was not yet cancelled at the end of *d*. Only `ReservationStatus = 'Canceled'` removes a booking, on its `ReservationStatusDate`. No-shows stay on the books until arrival.
+**Why:** In this dataset `IsCanceled = 1` covers both cancellations and no-shows. Using it would remove no-shows too early; ignoring cancellation dates would overstate pickup and pace, especially for the city hotel with its high cancellation rate.
+**Tests:** cancellation date between booking date and arrival date; on-the-books at the arrival date reconciles with actual room nights plus no-shows.
+**Limitation:** The data holds only each booking's final version, so date or length changes (`BookingChanges`) are not visible; earlier as-of dates use the final dates.
+**Considered:** Using `IsCanceled` as the exit flag.
+
+## 017 – Released holds treated separately from true cancellations (2026-11-27)
+**Decision:** Same-day cancellations without a deposit are flagged as likely released holds (night-audit releases of non-guaranteed bookings); they count on the books until release but not in cancellation rates used for forecasting and overbooking.
+**Why:** Night-audit practice (own front-desk experience): non-guaranteed holds are released at a policy cut-off (e.g. 11 PM); guaranteed no-shows are charged and kept as no-shows, and the room may be resold after a later cut-off (e.g. 1 AM).
+**Result (city hotel):** only 555 of 19,344 no-deposit cancellations (2.9%) were same-day. Released holds are rare here, either because the hotel relies on advance bookings or because released holds were deleted in the PMS and never reached the data.
+**Limitation:** The dataset has no guarantee field; deposit type, customer type and market segment are only proxies (a card guarantee is not a deposit). Track B models guarantees explicitly.
+**Considered:** One cancellation category for all.
+
+## 018 – Non-refundable block releases flagged in staging (2026-11-27)
+**Decision:** Cancelled non-refundable bookings from Groups and Offline TA/TO are flagged (`is_block_release`) and analysed separately.
+**Why:** 12,828 of the city hotel's 32,186 cancellations (40%) are non-refundable bookings, 99.9% of non-refundable group bookings cancelled, none on the arrival day. Guests forfeiting payment at this scale is implausible; planned releases of group and tour-operator blocks are the likely explanation. Resort: same pattern, 15% of its cancellations. Mixed with individual guests, they would distort pace, cancellation forecasts and the pricing backtest.
+**Considered:** Treating them as ordinary cancellations; excluding them entirely (they were real inventory on the books until release).
+
+## 019 – Trim all text columns and standardise NULLs in staging (2026-11-28)
+**Decision:** Every text column is trimmed in staging; the text value `NULL` becomes a real NULL (`NULLIF(TRIM(col), 'NULL')`); a dbt test checks that no leading or trailing spaces remain.
+**Why:** The source pads values to a fixed width (e.g. every `Meal` value is 9 characters: `HB` + 7 spaces), most likely from fixed-length `CHAR` columns in the PMS export. The spaces are invisible in tables but break filters, grouping and type casts. Trimming is harmless on clean values, so it is applied to all text columns, not only the ones known to be padded.
+**Considered:** Trimming only columns found to be padded (misses future padding).
+
+## 020 – ADR treated as room revenue, stored as NUMERIC (2026-11-28)
+**Decision:** ADR is treated as room revenue as defined by the source and cast to `NUMERIC` in staging. Meal codes are kept as a separate attribute.
+**Why:** ADR is room revenue by definition; food and beverage belong in total revenue (TRevPAR). Whether package rates were split into room and meal parts cannot be verified: in the city hotel, half-board stays average 119.21 vs. 105.59 for bed and breakfast, too small a gap to suggest full meal values inside ADR, but room type, season and segment also differ. `NUMERIC` stores decimals exactly, which suits money better than `FLOAT64`.
+**Considered:** Adjusting ADR by an assumed meal value (no basis in the data).
