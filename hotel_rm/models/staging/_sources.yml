@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Untouched copies of the source files, loaded with bq load. All columns are STRING."
+    database: omo-hos-rm
+    schema: raw
+    tables:
+      - name: h1_bookings
+        description: "Resort hotel (H1), Antonio et al. 2019. One row = one booking. 40,060 rows."
+      - name: h2_bookings
+        description: "City hotel (H2), Antonio et al. 2019. One row = one booking. 79,330 rows."
