@@ -27,3 +27,6 @@ models:
     reporting:
       +materialized: table
       +schema: reporting
+vars:
+  max_plausible_nightly_rate: 1000
+  

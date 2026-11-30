@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_bookings
+    description: "One row per booking, both hotels combined, cleaned and typed. Source: raw.h1_bookings and raw.h2_bookings."
+    columns:
+      - name: booking_id
+        description: "Generated ID: hotel + row number. The source has no booking ID."
+        tests:
+          - unique
+          - not_null
+
+      - name: hotel
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['resort', 'city']
+
+      - name: reservation_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Check-Out', 'Canceled', 'No-Show']
+
+      - name: arrival_date
+        description: "Built from year, month name and day. NULL would mean the date could not be parsed."
+        tests:
+          - not_null
+
+      - name: reservation_status_date
+        tests:
+          - not_null
+
+      - name: deposit_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['No Deposit', 'Non Refund', 'Refundable']
+
+      - name: meal
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['BB', 'HB', 'FB', 'SC', 'Undefined']
+
+      - name: avg_nightly_rate
+        description: "The booking's average room rate per night (source column ADR). Not the hotel KPI: hotel ADR is calculated per date in the marts from room nights."
+        tests:
+          - not_null
+
+      - name: is_rate_outlier
+        description: "True if avg_nightly_rate is below 0 or above the plausible maximum (var max_plausible_nightly_rate). Two known cases: a negative group rate (resort, likely a correction posting) and 5,400 on a cancelled booking (city, likely a misplaced decimal). Kept for on-the-books and room nights, excluded from rate and revenue KPIs."
+        tests:
+          - not_null
