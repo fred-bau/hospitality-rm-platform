@@ -105,3 +105,8 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** ADR is treated as room revenue as defined by the source and cast to `NUMERIC` in staging. Meal codes are kept as a separate attribute.
 **Why:** ADR is room revenue by definition; food and beverage belong in total revenue (TRevPAR). Whether package rates were split into room and meal parts cannot be verified: in the city hotel, half-board stays average 119.21 vs. 105.59 for bed and breakfast, too small a gap to suggest full meal values inside ADR, but room type, season and segment also differ. `NUMERIC` stores decimals exactly, which suits money better than `FLOAT64`.
 **Considered:** Adjusting ADR by an assumed meal value (no basis in the data).
+
+## 021 – Booking rate renamed and outliers flagged, not corrected (2026-11-29)
+**Decision:** The source column ADR is renamed `avg_nightly_rate` (a booking's average rate per night). Rates below 0 or above 1000 are flagged (`is_rate_outlier`): kept for on-the-books and room nights, excluded from rate and revenue KPIs. A warning test lists them on every build.
+**Why:** The hotel KPI ADR is room revenue ÷ rooms sold for a period; the source value is per booking, so the original name invites confusion. Two outliers exist: 5,400 on a cancelled city-hotel tour-operator booking (next-highest rate: 510, so likely a misplaced decimal) and −6.38 on a resort group stay (likely a correction posting). Correcting them would be a guess presented as fact.
+**Considered:** Changing 5,400 to 540 (unverifiable); deleting the rows (they were real bookings on the books).
