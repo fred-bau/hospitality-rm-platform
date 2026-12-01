@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "One row per calendar day from the earliest booking date to the latest departure date. Portuguese national public holidays from the public_holidays seed."
+    columns:
+      - name: date_day
+        tests:
+          - unique
+          - not_null
+      - name: stly_date
+        description: "Same day last year: date minus 364 days, so the weekday matches."
+      - name: is_weekend_night
+        description: "Saturday or Sunday night, as defined by the source's weekend-nights column."

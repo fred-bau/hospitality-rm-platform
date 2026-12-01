@@ -27,6 +27,14 @@ models:
     reporting:
       +materialized: table
       +schema: reporting
+
+seeds:
+  hotel_rm:
+    +schema: seeds
+    public_holidays:
+      +column_types:
+        holiday_date: date
+
 vars:
   max_plausible_nightly_rate: 1000
   
