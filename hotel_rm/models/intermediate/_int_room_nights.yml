@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: int_room_nights
+    description: "One row per booking per stay night (all statuses). Zero-night stays excluded. Basis for occupancy, ADR and on-the-books."
+    columns:
+      - name: room_night_id
+        tests:
+          - unique
+          - not_null
+      - name: stay_date
+        tests:
+          - not_null

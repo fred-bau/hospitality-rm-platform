@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_bookings_enriched
+    description: "One row per booking with derived dates (booking, departure, cancellation), nights, guests and the block-release and released-hold flags (decisions 016-018)."
+    columns:
+      - name: booking_id
+        tests:
+          - unique
+          - not_null
+      - name: booking_date
+        description: "Arrival date minus lead time."
+        tests:
+          - not_null
+      - name: total_nights
+        tests:
+          - not_null
+      - name: cancellation_date
+        description: "Reservation status date for cancelled bookings only; NULL for check-outs and no-shows, which stay on the books until arrival."
