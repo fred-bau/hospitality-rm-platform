@@ -110,3 +110,13 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** The source column ADR is renamed `avg_nightly_rate` (a booking's average rate per night). Rates below 0 or above 1000 are flagged (`is_rate_outlier`): kept for on-the-books and room nights, excluded from rate and revenue KPIs. A warning test lists them on every build.
 **Why:** The hotel KPI ADR is room revenue ÷ rooms sold for a period; the source value is per booking, so the original name invites confusion. Two outliers exist: 5,400 on a cancelled city-hotel tour-operator booking (next-highest rate: 510, so likely a misplaced decimal) and −6.38 on a resort group stay (likely a correction posting). Correcting them would be a guess presented as fact.
 **Considered:** Changing 5,400 to 540 (unverifiable); deleting the rows (they were real bookings on the books).
+
+## 022 – Known data quirks kept as warnings, not removed (2026-11-30)
+**Decision:** Three warning tests document quirks in `stg_bookings` instead of deleting rows: 2 rate outliers (flagged, excluded from rate KPIs), 680 completed stays with 0 nights, 180 bookings with 0 guests. The plausible-rate maximum is a project variable (`max_plausible_nightly_rate`, 1,000 for this data).
+**Why:** The rows are real bookings and matter for counts and on-the-books. Zero-night stays (likely day use) produce no room nights, so occupancy and ADR are unaffected; zero-guest bookings only affect per-guest metrics. Warnings keep the quirks visible on every build and would reveal new ones.
+**Considered:** Deleting the rows (loses real bookings); failing the build (blocks work on known, harmless quirks).
+
+## 023 – Booking-level business logic in one intermediate model (2026-11-30)
+**Decision:** `int_bookings_enriched` adds derived dates (booking, departure, cancellation), nights, guests and the block-release and released-hold flags to each booking. All later models read these from there.
+**Why:** The same derived values are needed by `int_room_nights`, `fct_bookings` and on-the-books. Defining them once keeps the rules consistent and changes in one place (DRY).
+**Considered:** Calculating them in each downstream model (three copies of the same logic).
