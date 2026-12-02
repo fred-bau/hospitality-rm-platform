@@ -37,4 +37,5 @@ seeds:
 
 vars:
   max_plausible_nightly_rate: 1000
+  otb_horizon_days: 365
   

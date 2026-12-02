@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: fct_otb_daily
+    description: "On-the-books history: one row per hotel, stay night and as-of date, from 0 to otb_horizon_days before the night. A room night is on the books from its booking date until the day before cancellation; no-shows stay until arrival (decision 016)."
+    columns:
+      - name: otb_id
+        tests:
+          - unique
+          - not_null
+      - name: rooms_otb
+        description: "Room nights on the books at the end of the as-of date."
