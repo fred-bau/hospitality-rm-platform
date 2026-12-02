@@ -63,5 +63,7 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Limits of the data.** Each file covers a single hotel: consistent for describing that hotel, but not a basis for general statements about city vs. resort hotels. The project transfers methods to Munich, not rates. Rates are only reported where the underlying count is meaningful.
 
+**Real guest cancellations by booking window.** With block releases and released holds separated, real guest cancellations are roughly 24% (city) and 22% (resort), against 40.6% and 27.0% in the raw data. Bookings made within a week of arrival rarely cancel (6.5% city, 2.9% resort); from 8 days onward the rate rises to 20–30%. The resort follows the industry pattern of more cancellations the earlier the booking; at the city hotel, the longest booking windows cancel slightly less (24% vs. 28%), possibly firmer corporate or contract business.
+
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
