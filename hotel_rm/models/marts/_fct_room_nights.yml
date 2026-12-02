@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: fct_room_nights
+    description: "One row per hotel per day (every day in the stay period, including days with no rooms sold). Occupancy, ADR and RevPAR from stays that took place; rooms available from dim_hotel (decision 024)."
+    columns:
+      - name: hotel_day_id
+        tests:
+          - unique
+          - not_null
+      - name: occupancy
+        description: "Rooms sold ÷ rooms available, as a fraction (0.80 = 80%)."
+      - name: adr
+        description: "Room revenue ÷ rooms sold, rate outliers excluded. Hotel KPI, unlike the booking-level avg_nightly_rate."
