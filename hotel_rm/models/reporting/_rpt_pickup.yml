@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: rpt_pickup
+    description: "Pickup per hotel, stay night and as-of date: change in rooms on the books over the last 1, 7 and 30 days. Can be negative when cancellations exceed new bookings. NULL where the earlier date lies beyond the on-the-books horizon."
+    columns:
+      - name: otb_id
+        tests:
+          - unique
+          - not_null
+      - name: pickup_7d
+        description: "Rooms on the books at the as-of date minus 7 days earlier."
