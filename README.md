@@ -65,5 +65,9 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Real guest cancellations by booking window.** With block releases and released holds separated, real guest cancellations are roughly 24% (city) and 22% (resort), against 40.6% and 27.0% in the raw data. Bookings made within a week of arrival rarely cancel (6.5% city, 2.9% resort); from 8 days onward the rate rises to 20–30%. The resort follows the industry pattern of more cancellations the earlier the booking; at the city hotel, the longest booking windows cancel slightly less (24% vs. 28%), possibly firmer corporate or contract business.
 
+**Booking curve.** The resort fills earlier than the city hotel: 90 days before arrival, 64% of a night's final rooms are already on the books (city: 53%); six months out, 34% vs. 26%. Between 90 and 60 days out the resort gains only 7 points, likely because group and tour-operator blocks are released in that window. Both hotels still take about a fifth of their business in the last 30 days (82% and 81% on the books a month out), so pricing close to the date matters. Averages over all 2016 stay nights; seasons and weekdays differ.
+
+**Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
+
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
