@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: fct_bookings
+    description: "One row per booking (transaction fact). Booking window, stay, channel and status, with real guest cancellations separated from block releases and released holds."
+    columns:
+      - name: booking_id
+        tests:
+          - unique
+          - not_null
+      - name: hotel
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hotel')
+                field: hotel
+      - name: is_guest_cancellation
+        description: "Cancelled by the guest: excludes block releases (decision 018) and released holds (decision 017)."
+      - name: booked_room_revenue
+        description: "Nightly rate × nights; NULL for rate outliers (decision 021). Includes cancelled bookings: filter on reservation_status for realised revenue."
