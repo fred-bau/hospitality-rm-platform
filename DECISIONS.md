@@ -120,3 +120,8 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** `int_bookings_enriched` adds derived dates (booking, departure, cancellation), nights, guests and the block-release and released-hold flags to each booking. All later models read these from there.
 **Why:** The same derived values are needed by `int_room_nights`, `fct_bookings` and on-the-books. Defining them once keeps the rules consistent and changes in one place (DRY).
 **Considered:** Calculating them in each downstream model (three copies of the same logic).
+
+## 024 – Room capacity from the busiest night (2026-12-01)
+**Decision:** Each hotel's assumed room count is the most rooms occupied on any night by stays that took place: resort 187, city 226. Calculated in `dim_hotel`, not typed in.
+**Why:** The dataset has no room count. The busiest night is a lower bound, and it sits only 2–4 rooms above the 95th percentile (183 and 224), a ceiling that suggests full hotels. Implied average occupancy (about 80% resort, 75% city) is plausible.
+**Considered:** A fixed number typed into the seed (no basis in the data); a buffer above the busiest night (arbitrary).
