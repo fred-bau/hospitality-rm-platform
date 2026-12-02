@@ -1,0 +1,3 @@
+hotel,hotel_name,hotel_type,country,source_file
+resort,Resort hotel (H1),resort,PT,H1.csv
+city,City hotel (H2),city,PT,H2.csv
