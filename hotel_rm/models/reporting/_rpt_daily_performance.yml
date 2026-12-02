@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: rpt_daily_performance
+    description: "Daily occupancy, ADR and RevPAR per hotel with calendar context and same-time-last-year comparison (same weekday, 364 days earlier). STLY columns are empty for the first year of data."
+    columns:
+      - name: hotel_day_id
+        tests:
+          - unique
+          - not_null
+      - name: occupancy_change_pts
+        description: "Change in occupancy vs. STLY in percentage points (0.04 = +4 points)."
+      - name: adr_change_pct
+        description: "Change in ADR vs. STLY in percent (0.05 = +5%)."
