@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: rpt_cancellations
+    description: "Booking outcomes by hotel, arrival month, segment, channel, deposit type and booking window. Counts only (no rates), so any slice can be summed and the rate calculated afterwards. Guest cancellations exclude block releases (decision 018) and released holds (decision 017)."
+    columns:
+      - name: report_row_id
+        tests:
+          - unique
+          - not_null
+      - name: guest_cancellations_last_7_days
+        description: "Guest cancellations made 7 days or less before arrival."
