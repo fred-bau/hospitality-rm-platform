@@ -1,0 +1,9 @@
+market_segment,commission_rate,note
+Online TA,0.17,Typical online agency commission (assumed)
+Offline TA/TO,0.15,Tour operator margin; set to 0 if contract rates are already net (assumed)
+Groups,0.05,Group agent commission on some groups (assumed)
+Direct,0.00,No intermediary
+Corporate,0.00,Negotiated rates; GDS fees ignored (assumed)
+Aviation,0.00,Airline crew contracts
+Complementary,0.00,Free stays
+Undefined,0.00,Unknown
