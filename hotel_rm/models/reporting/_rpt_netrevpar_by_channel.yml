@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: rpt_netrevpar_by_channel
+    description: "Room revenue, assumed commission and net revenue per hotel, stay month and market segment, with each segment's contribution to RevPAR and NetRevPAR. Commission rates are assumptions from the channel_commissions seed."
+    columns:
+      - name: report_row_id
+        tests:
+          - unique
+          - not_null
+      - name: net_revpar_contribution
+        description: "Net room revenue (after assumed commission) ÷ rooms available in that hotel-month. Contributions add up across segments within one hotel-month."
