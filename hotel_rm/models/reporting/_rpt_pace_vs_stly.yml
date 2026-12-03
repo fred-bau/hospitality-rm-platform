@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: rpt_pace_vs_stly
+    description: "Pace vs. same time last year: rooms and revenue on the books per hotel, stay night and as-of date, compared with the same weekday night 364 days earlier at the same number of days before arrival. STLY columns are empty where last year is outside the data."
+    columns:
+      - name: otb_id
+        tests:
+          - unique
+          - not_null
+      - name: pace_rooms
+        description: "Rooms on the books minus rooms on the books at the same point last year. Positive = ahead of last year."
+      - name: rooms_final_stly
+        description: "Where last year's night finished (stays + no-shows)."
