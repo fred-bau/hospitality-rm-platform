@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rpt_pickup_forecast
+    description: "Additive pickup forecast per hotel, stay night and days before arrival (0-90). Average remaining pickup learned from stay nights before forecast_test_start, by hotel, weekday and days out; forecasts made and evaluated for nights from forecast_test_start. Capped at capacity. Benchmark: same weekday night last year."
+    columns:
+      - name: forecast_id
+        tests:
+          - unique
+          - not_null
+      - name: forecast_rooms
+        tests:
+          - not_null
+      - name: abs_pct_error
+        description: "|forecast - actual| / actual. Averaged across nights, this is the MAPE."
