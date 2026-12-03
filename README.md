@@ -69,5 +69,30 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
 
+### Forecast accuracy (pickup method vs. "same as last year")
+
+The forecast predicts final rooms sold per night: rooms on the books + the average pickup still to come for the same hotel, weekday and days before arrival (capped at capacity). It learns from nights before 1 July 2016 and is tested only on later nights, up to the last arrival date in the data (31 Aug 2017), 427 nights per hotel.
+
+Error measured as **WAPE** (total rooms wrong ÷ total rooms sold):
+
+| Days before arrival | City: pickup | City: last year | Resort: pickup | Resort: last year |
+|---|---|---|---|---|
+| 90 | 12.1% | 24.6% | 9.0% | 11.5% |
+| 60 | 10.6% | 24.6% | 8.9% | 11.5% |
+| 30 | 5.7% | 24.6% | 7.3% | 11.5% |
+| 14 | 3.5% | 24.6% | 5.5% | 11.5% |
+| 7 | 2.6% | 24.6% | 3.9% | 11.5% |
+| 1 | 1.0% | 24.6% | 1.6% | 11.5% |
+
+What this means:
+- **Good enough to price on:** one month out, the forecast is off by about 6–7% of rooms sold, and it gets better every week closer to arrival.
+- **The resort is the fair comparison:** a clear win over "same as last year" at 30 days, a narrow one at 90 days. The city's benchmark is unfairly weak because its 2015 data is thin (July 2015 shows ~34 rooms a night vs. ~218 actually sold in July 2016).
+- **Weakest in low season** (resort Jan–Feb around 22% error per night); in resort peak summer, "same as last year" is slightly better, because a full hotel tends to stay full.
+- **Why WAPE and not MAPE:** MAPE averages percentage errors per night, so quiet nights with few rooms dominate (resort at 30 days: 21% MAPE vs. 7% WAPE). WAPE weights every room equally.
+
+Data edges found on the way:
+- The source stops at arrivals on 31 Aug 2017, so September 2017 nights only hold guests who were already in house (20–40 rooms instead of ~200). They are excluded from the test (decision 026).
+- Known limitation: the training period uses nights up to 30 June 2016, some of which had not happened yet when an early-July forecast 90 days out would have been made. A rolling forecast would remove this (decision 025).
+
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
