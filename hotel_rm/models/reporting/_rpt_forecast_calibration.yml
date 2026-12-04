@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: rpt_forecast_calibration
+    description: "Forecast bias and spread per hotel and days before arrival, measured on the calibration period only (before recommendation_test_start)."
+    columns:
+      - name: profile_id
+        data_tests:
+          - unique
+          - not_null
+      - name: sigma_rooms
+        data_tests:
+          - not_null
