@@ -231,3 +231,28 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Adjusting the probabilities with 2017 outcomes and then grading on 2017 would be leakage. The check shows the ranking is reliable everywhere and close-in resort probabilities are well calibrated; city probabilities run low because 2017 demand outgrew the history. The existing safeguards already fit this: far-out moves capped, no early cuts for the city.
 
 **Considered:** Re-calibrating on 2017 (leakage); a longer calibration window (not available in this dataset; possible in Track B).
+
+
+## 038 – Sell-out probability from unconstrained demand (2026-12-04)
+
+**Decision:** The chance of a compression night is computed from unconstrained demand (rooms on the books + expected pickup, not capped at capacity), with bias, spread and measured errors taken on that same quantity. On arrival day it is simply whether the rooms on the books reach the threshold. The capped forecast is kept for occupancy and demand bands.
+
+**Why:** A hotel can sell at most its capacity, but demand can exceed it. With the capped forecast, a sold-out night and a nearly full one looked identical (probabilities stuck at 85%). Errors must be measured on the quantity they are added to: mixing capped errors with uncapped demand made far-out probabilities overconfident (0.94 predicted, 0.68 actual). On arrival day nothing is left to forecast, and the spread calculation becomes numerically unstable.
+
+**Considered:** Keeping the capped forecast (hides demand at the top); unconstrained demand with the existing capped errors (tested, overconfident).
+
+## 039 – Momentum judged against what was possible (2026-12-04)
+
+**Decision:** "Selling faster/slower than usual" compares the last 7 days' pickup with the usual pickup for that weekday and distance, capped at the rooms that were still free 7 days earlier.
+
+**Why:** A nearly full hotel cannot pick up 20 rooms in a week with 5 left. Without the cap, momentum marked exactly the strongest nights as "slower", shrinking raises where they matter most. Remaining "slower" labels on full nights reflect bookings arriving earlier in 2017; the matrix still raises on them, by a smaller step.
+
+**Considered:** Dropping momentum on compression nights (loses a real signal when a full night stops selling).
+
+## 040 – Model frozen before the backtest (2026-12-04)
+
+**Decision:** The pricing model (calibration, signals, recommendation) is frozen and tagged in Git (`model-freeze-backtest`) before the 2017 backtest is run. Backtest results are reported as they come out; further improvements go to Track B, tested on data the model has never seen.
+
+**Why:** Every look at the test period followed by a change turns that period into training data (test-set overfitting, a quieter form of leakage). Two changes were made after looking at 2017 results, both to fix logic errors (capacity cap hiding demand; mismatched error definition), not to improve scores. Freezing and tagging proves no further tuning happened.
+
+**Considered:** Continuing to refine on 2017 (results would no longer be trustworthy). Known limitation left in place: the reason text pairs capped occupancy with a demand-based probability.

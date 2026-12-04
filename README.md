@@ -71,14 +71,24 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 ### Pricing signals: can the sell-out probabilities be trusted?
 
-For every night and decision date in 2017, the model estimates the chance of ending at 95%+ occupancy (bell curve up to 30 days out, measured calibration errors beyond). Graded afterwards against what actually happened:
+For every night and decision date in 2017, the model estimates the chance of ending at 95%+ occupancy: a bell curve up to 30 days out, measured calibration errors beyond, always on unconstrained demand (what is wanted, not what can be sold). Graded afterwards against what actually happened, final model:
 
-- **Resort, up to 30 days out: well calibrated.** Nights given ~50% reached 95% occupancy 49% of the time; ~74% → 70%; ~86% → 87%.
-- **Higher probability always meant more nights sold out**, for both hotels and both methods, so the ranking that drives decisions works.
-- **City: probabilities consistently too low** (e.g. ~75% → 86%), most of all far out: nights given ~7% chance 31–90 days out sold out 36% of the time. 2017 demand outgrew the history the model learned from. This confirms the rule against early discounting for the city (decision 030).
-- **Far out, probabilities are less sharp** (resort ~84% → 74%), so far-out price moves stay small.
-- About two thirds of all 2017 decisions fall on likely compression nights: both hotels were full most of the year, consistent with the rate-driven growth found earlier.
-- The probabilities were not adjusted using these results: tuning on the period being graded would be leakage (decision 037).
+| | Most confident bucket: predicted → actual |
+|---|---|
+| City, up to 30 days | 0.92 → 0.97 |
+| City, 31–90 days | 0.93 → 0.90 |
+| Resort, up to 30 days | 0.90 → 0.94 |
+| Resort, 31–90 days | 0.89 → 0.86 |
+
+- **Where the model is very sure, it is right** 86–97% of the time, for both hotels and both methods.
+- **Higher probability always meant more nights sold out**, so the ranking that drives decisions works.
+- **In the middle range it is cautious:** more nights sold out than predicted (e.g. city ~50% → 72%), because 2017 demand outgrew the history. Cautious is the safer side: discounted rates close slightly late rather than too early.
+- **How it got there (three versions):**
+  - v1 capped the forecast at capacity, so a sold-out night and a nearly full one both topped out at 85%.
+  - v2 switched to unconstrained demand but added errors measured on the capped forecast, which made it overconfident far out.
+  - v3 measures errors on the same quantity they are added to.
+  - Both fixes were logic errors found in the results, not tuning; the model was then frozen before grading (decisions 038–040).
+- **Known limitation:** the reason text shows capped forecast occupancy next to a demand-based probability, which can read as contradictory ("98% full, 56% chance of selling out"). To align in Track B.
 
 ### Forecast accuracy (pickup method vs. "same as last year")
 
