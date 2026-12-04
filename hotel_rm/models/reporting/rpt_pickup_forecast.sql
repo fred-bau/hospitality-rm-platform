@@ -2,14 +2,16 @@ with
 
 otb as (
     select
-        hotel,
-        stay_date,
-        days_before_arrival,
-        rooms_otb,
-        extract(dayofweek from stay_date) as weekday_num
-    from {{ ref('fct_otb_daily') }}
-    where days_before_arrival <= 90
-      and stay_date <= (select max(arrival_date) from {{ ref('int_bookings_enriched') }})
+        o.hotel,
+        o.stay_date,
+        o.days_before_arrival,
+        o.rooms_otb,
+        extract(dayofweek from o.stay_date) as weekday_num
+    from {{ ref('fct_otb_daily') }} as o
+    inner join {{ ref('dim_date') }} as dt
+        on o.stay_date = dt.date_day
+    where o.days_before_arrival <= 90
+      and dt.is_complete_night
 ),
 
 final as (
@@ -66,7 +68,7 @@ forecasts as (
 select
     concat(hotel, '-', cast(stay_date as string), '-', cast(days_before_arrival as string)) as forecast_id,
     *,
-    forecast_rooms - actual_rooms as forecast_error,
+    actual_rooms - forecast_rooms as forecast_error,
     safe_divide(abs(forecast_rooms - actual_rooms), actual_rooms) as abs_pct_error,
     safe_divide(abs(stly_final_rooms - actual_rooms), actual_rooms) as abs_pct_error_stly
 from forecasts

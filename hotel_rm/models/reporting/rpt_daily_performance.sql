@@ -10,6 +10,10 @@ dates as (
 
 hotels as (
     select hotel, hotel_name from {{ ref('dim_hotel') }}
+),
+
+quality_flags as (
+    select hotel, month_start from {{ ref('data_quality_periods') }}
 )
 
 select
@@ -27,6 +31,7 @@ select
     dt.season,
     dt.is_public_holiday,
     dt.holiday_name,
+    dt.is_complete_night,
 
     -- this year
     d.rooms_available,
@@ -43,6 +48,8 @@ select
     ly.occupancy                                          as occupancy_stly,
     ly.adr                                                as adr_stly,
     ly.revpar                                             as revpar_stly,
+    coalesce(ly_dt.is_complete_night, false)
+        and q.hotel is null                               as is_stly_reliable,
 
     -- change vs. last year
     d.occupancy - ly.occupancy                            as occupancy_change_pts,
@@ -57,3 +64,8 @@ inner join hotels as h
 left join daily as ly
     on ly.hotel = d.hotel
    and ly.stay_date = dt.stly_date
+left join dates as ly_dt
+    on ly_dt.date_day = dt.stly_date
+left join quality_flags as q
+    on q.hotel = d.hotel
+   and q.month_start = date_trunc(dt.stly_date, month)
