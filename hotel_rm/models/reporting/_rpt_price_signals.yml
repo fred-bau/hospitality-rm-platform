@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: rpt_price_signals
+    description: "Pricing signals per hotel, night and decision date (decisions from recommendation_test_start only): bias-corrected forecast, probability of compression, momentum and demand band. Contains no actual outcomes."
+    columns:
+      - name: signal_id
+        data_tests:
+          - unique
+          - not_null
+      - name: p_compression
+        description: "Probability that the night ends at compression_occupancy or above. Normal approximation up to 30 days out, measured calibration errors beyond (decision 029)."
+        data_tests:
+          - not_null
+      - name: momentum
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['faster', 'normal', 'slower']
+      - name: demand_band
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['compression', 'strong', 'normal', 'soft']
