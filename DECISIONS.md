@@ -125,3 +125,76 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** Each hotel's assumed room count is the most rooms occupied on any night by stays that took place: resort 187, city 226. Calculated in `dim_hotel`, not typed in.
 **Why:** The dataset has no room count. The busiest night is a lower bound, and it sits only 2–4 rooms above the 95th percentile (183 and 224), a ceiling that suggests full hotels. Implied average occupancy (about 80% resort, 75% city) is plausible.
 **Considered:** A fixed number typed into the seed (no basis in the data); a buffer above the busiest night (arbitrary).
+
+
+## 027 – Forecast error as actual − forecast, bias tracked next to accuracy
+
+**Decision:** Errors are measured as actual − forecast (positive = demand underestimated), the convention taught in the Cornell RM programme. Every accuracy figure is reported together with bias.
+
+**Why:** One convention across code, README and interviews. Accuracy (WAPE, |error|) shows how big the misses are; bias shows whether they lean one way. A forecast can be accurate on average and still be systematically low far out, as the city's is.
+
+**Considered:** Keeping forecast − actual (the original column): works, but contradicts the industry convention and invites sign mistakes.
+
+## 028 – Three-way time split: learn, calibrate, test
+
+**Decision:** Pickup averages are learned from Jul 2015 – Jun 2016; bias and spread are measured on Jul – Dec 2016; price recommendations are tested only on decisions made on or after 1 Jan 2017 (`recommendation_test_start`). Enforced by `assert_calibration_before_test_period`.
+
+**Why:** Using error statistics from the test period to make decisions in that same period is leakage: the rules would know how wrong the forecast was going to be. With decision dates from 1 Jan 2017, every calibration night had already happened when the decision was made.
+
+**Considered:** Measuring errors on the full test period (leaks); a rolling calibration (strictest, more complex, kept for later).
+
+## 029 – Sell-out probability: bell curve close in, measured errors far out
+
+**Decision:** The chance that a night ends at 95%+ occupancy is computed with a normal distribution (the NORMDIST approach) up to 30 days out, and from the measured calibration errors beyond 30 days.
+
+**Why:** Close in, errors are roughly symmetric, so the bell curve is a fair approximation and matches the Cornell method. Far out they are lopsided (city at 90 days: −12 to +67 rooms), and a bell curve would give wrong probabilities. Larger uncertainty far out automatically produces smaller price moves.
+
+**Considered:** A fixed forecast threshold (ignores uncertainty); a bell curve at every distance (wrong far out); measured errors at every distance (valid, but loses the link to the Cornell method where it fits).
+
+## 030 – No price cuts for the city beyond 30 days
+
+**Decision:** The city hotel's recommendations can raise or hold, but not lower prices, more than 30 days before arrival.
+
+**Why:** The city forecast underestimates by about 14–17 rooms at 60–90 days out. Cuts based on it would discount nights that end up full: the dilution the Cornell material warns about (early discounts going to guests who would have paid more).
+
+**Considered:** Correcting the bias and allowing cuts (the correction itself is uncertain at that distance); applying the rule to the resort too (its forecast is unbiased far out).
+
+## 031 – Demand bands: compression absolute, resort relative to season
+
+**Decision:** Compression = forecast final occupancy of 95%+ for both hotels. For the resort, "strong" and "soft" are judged against that month's normal occupancy (learned before the test period); the city uses fixed thresholds.
+
+**Why:** Running out of rooms is physical, whatever the season. But 70% is a strong night for the resort in January and a weak one in August. The city's 2015 data is too thin to learn monthly norms from, so fixed thresholds are the honest choice there (a known limitation).
+
+**Considered:** One set of thresholds for both (tells the resort to cut all summer and never raise in winter); seasonal norms for the city (built on unreliable data).
+
+## 032 – Segment-aware actions and Cornell restrictions
+
+**Decision:** Price cuts are suppressed where the remaining pickup for that weekday is mostly inelastic (Corporate, Aviation); the reason then points to leisure and OTA demand instead. Recommendations can also include closing discounted rates (Littlewood: when P(sell out) > discounted rate ÷ full rate) and a 2-night minimum stay on a compression night next to a soft night.
+
+**Why:** Business travellers barely react to price, so cutting for them only loses revenue. Real revenue managers use restrictions as much as price; showing both makes the output closer to what a hotel actually does.
+
+**Considered:** Price only (simpler, less realistic); full nesting with EMSR across all segments (more than this data supports).
+
+## 033 – Overbooking with walk cost at 2.25 × room rate
+
+**Decision:** Overbook while the probability of walking a guest stays below R ÷ (R + D), with D = 2.25 × R, giving a threshold of about 0.31. A sensitivity check is shown at 2.0 and 2.5.
+
+**Why:** From front-desk experience, a walk typically costs 2–2.5 × the lost room revenue: the replacement room (often at the other hotel's BAR or above on a sold-out night), transport, a goodwill gesture, and the risk of losing a returning guest. This matches the ratio used in the Cornell example. Hotels also choose whom to walk (one-night, first-time guests, never regulars), so the model reports how many such candidates exist.
+
+**Considered:** A fixed euro amount (ignores that walks cost more on expensive nights); a higher multiplier for returning guests (they are not the ones walked in practice).
+
+## 034 – One central flag for complete nights
+
+**Decision:** `dim_date.is_complete_night` marks nights between the first and last arrival date in the source (1 Jul 2015 – 31 Aug 2017). Every model that needs the data window uses this flag instead of its own rule.
+
+**Why:** The source stops at arrivals on 31 Aug 2017, so later nights only hold guests already in house (see 026). Defining the window once avoids different models drawing the line differently. `assert_forecast_within_data_window` still checks it independently of the flag.
+
+**Considered:** Repeating the rule in each model (drifts over time); deleting the nights (the dashboard should show them, labelled). Known minor edge: the first days of July 2015 miss guests who arrived in June and stayed on; accepted, as it affects only a few nights.
+
+## 035 – "Same time last year" flagged where last year's data is incomplete
+
+**Decision:** Year-on-year comparisons carry `is_stly_reliable`. It is false when last year's night lies outside the data window, or falls in a month listed in the seed `data_quality_periods` (city Jul–Aug 2015, Nov 2015 – Jan 2016; resort Jan 2016). Months are listed when their volume was under 75% of the same month a year later.
+
+**Why:** In those months, last year's volume is far below the following year (city July 2015: 15%), which points to incomplete source data rather than real demand. Comparisons against them would show growth of 50–500% that never happened. A written list with the evidence states plainly what is known and why.
+
+**Considered:** A formula applied automatically (would also flag real demand drops, which a pace report must show); dropping these comparisons (hides the issue instead of documenting it). Real growth and missing data cannot be fully separated here; the list is a documented judgment.
