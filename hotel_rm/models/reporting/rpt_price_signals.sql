@@ -30,7 +30,7 @@ hotels as (
 ),
 
 calibration as (
-    select hotel, days_before_arrival, bias_rooms, sigma_rooms
+    select hotel, days_before_arrival, bias_rooms, sigma_rooms, bias_unconstrained_rooms, sigma_unconstrained_rooms
     from {{ ref('rpt_forecast_calibration') }}
 ),
 
@@ -39,19 +39,19 @@ calibration_errors as (
     select
         hotel,
         days_before_arrival,
-        actual_rooms - forecast_rooms as error_rooms
+        actual_rooms - (rooms_otb + avg_remaining_pickup) as error_rooms
     from {{ ref('rpt_pickup_forecast') }}
     where stay_date < date '{{ var("recommendation_test_start") }}'
 ),
 
 -- More than 30 days out: share of calibration errors that would have pushed
--- this forecast to compression (no bell-curve assumption, decision 029)
+-- unconstrained demand to compression (decisions 029, 038)
 measured_probability as (
     select
         f.hotel,
         f.stay_date,
         f.days_before_arrival,
-        avg(if(f.forecast_rooms + e.error_rooms >= h.compression_rooms, 1, 0)) as p_compression_measured
+        avg(if(f.rooms_otb + f.avg_remaining_pickup + e.error_rooms >= h.compression_rooms, 1, 0)) as p_compression_measured
     from forecasts as f
     inner join hotels as h
         on f.hotel = h.hotel
@@ -87,10 +87,18 @@ combined as (
         h.compression_rooms,
         c.bias_rooms,
         c.sigma_rooms,
-        least(h.assumed_rooms, f.forecast_rooms + c.bias_rooms) as corrected_forecast_rooms,
+        -- sellable rooms: capped at capacity (used for occupancy and bands)
+        least(h.assumed_rooms, f.forecast_rooms + c.bias_rooms)          as corrected_forecast_rooms,
+        -- demand: not capped, can exceed capacity (used for the sell-out probability)
+        f.rooms_otb + f.avg_remaining_pickup + c.bias_unconstrained_rooms as unconstrained_demand_rooms,
+        c.sigma_unconstrained_rooms,
         m.p_compression_measured,
         p.pickup_7d,
-        prev.avg_remaining_pickup - f.avg_remaining_pickup     as expected_pickup_7d,
+        -- usual 7-day pickup, but never more than the rooms that were still free 7 days ago (decision 039)
+        least(
+            prev.avg_remaining_pickup - f.avg_remaining_pickup,
+            greatest(0, h.assumed_rooms - (f.rooms_otb - p.pickup_7d))
+        )                                                                as expected_pickup_7d,
         n.norm_occupancy
     from forecasts as f
     inner join hotels as h
@@ -120,17 +128,17 @@ signals as (
         *,
         safe_divide(corrected_forecast_rooms, assumed_rooms) as corrected_occupancy,
 
-        -- Probability that the night ends at compression_occupancy or above
+        -- Probability that demand reaches compression_occupancy
         case
+            when days_before_arrival = 0 then if(rooms_otb >= compression_rooms, 1, 0)
             when days_before_arrival > 30 then p_compression_measured
-            when sigma_rooms > 0 then
-                -- 1 - NORMDIST(compression_rooms, corrected_forecast, sigma), logistic approximation
-                1 / (1 + exp(1.702 * (compression_rooms - corrected_forecast_rooms) / sigma_rooms))
-            else if(corrected_forecast_rooms >= compression_rooms, 1, 0)
+            when sigma_unconstrained_rooms > 0 then
+                -- 1 - NORMDIST(compression_rooms, unconstrained demand, sigma), logistic approximation
+                1 / (1 + exp(1.702 * (compression_rooms - unconstrained_demand_rooms) / sigma_unconstrained_rooms))
         end as p_compression,
         if(days_before_arrival > 30, 'measured', 'normal') as p_method,
 
-        -- Selling faster or slower than this weekday and distance normally do
+        -- Selling faster or slower than was usual and possible
         case
             when pickup_7d is null or expected_pickup_7d is null then 'normal'
             when pickup_7d - expected_pickup_7d
@@ -154,6 +162,7 @@ select
     forecast_rooms,
     bias_rooms,
     corrected_forecast_rooms,
+    unconstrained_demand_rooms,
     corrected_occupancy,
     sigma_rooms,
     assumed_rooms,

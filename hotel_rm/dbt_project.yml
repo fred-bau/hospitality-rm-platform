@@ -51,3 +51,7 @@ vars:
   resort_band_width: 0.10
   momentum_min_rooms: 3
   momentum_min_share: 0.25
+  high_compression_probability: 0.8
+  far_out_days: 30
+  far_out_max_change: 0.05
+  inelastic_share_no_cut: 0.5

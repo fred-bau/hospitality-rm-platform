@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: rpt_price_recommendation
+    description: "Price action, restrictions and plain-English reason per hotel, night and decision date (2017 test decisions). Rules in layers: matrix, far-out cap, guards against cuts, restrictions (decisions 029-033, 036-037)."
+    columns:
+      - name: recommendation_id
+        data_tests:
+          - unique
+          - not_null
+      - name: price_action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['raise', 'hold', 'lower']
+      - name: suggested_rate
+        data_tests:
+          - not_null
+      - name: reason
+        data_tests:
+          - not_null
