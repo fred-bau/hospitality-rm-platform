@@ -3,7 +3,9 @@ with
 bounds as (
     select
         min(booking_date)   as first_date,
-        max(departure_date) as last_date
+        max(departure_date) as last_date,
+        min(arrival_date)   as first_arrival_date,
+        max(arrival_date)   as last_arrival_date
     from {{ ref('int_bookings_enriched') }}
 ),
 
@@ -35,7 +37,10 @@ select
     end                                                    as season,
     date_sub(d.date_day, interval 364 day)                 as stly_date,
     h.holiday_name is not null                             as is_public_holiday,
-    h.holiday_name
+    h.holiday_name,
+    d.date_day between b.first_arrival_date
+                   and b.last_arrival_date                 as is_complete_night
 from dates as d
+cross join bounds as b
 left join holidays as h
     on d.date_day = h.holiday_date

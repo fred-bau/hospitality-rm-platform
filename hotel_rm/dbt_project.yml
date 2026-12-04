@@ -34,6 +34,9 @@ seeds:
     public_holidays:
       +column_types:
         holiday_date: date
+    data_quality_periods:
+      +column_types:
+        month_start: date
 
 vars:
   max_plausible_nightly_rate: 1000
