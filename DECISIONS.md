@@ -198,3 +198,12 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** In those months, last year's volume is far below the following year (city July 2015: 15%), which points to incomplete source data rather than real demand. Comparisons against them would show growth of 50–500% that never happened. A written list with the evidence states plainly what is known and why.
 
 **Considered:** A formula applied automatically (would also flag real demand drops, which a pace report must show); dropping these comparisons (hides the issue instead of documenting it). Real growth and missing data cannot be fully separated here; the list is a documented judgment.
+
+
+## 036 – Market segments: rate tier and price sensitivity
+
+**Decision:** The seed `market_segments` labels each segment. Online TA and Direct are full (public) rates; Offline TA/TO and Groups are discounted rates that can be closed when demand is high; Corporate and Aviation are negotiated contract rates and inelastic; Complementary and Undefined take no rate decisions. A test fails if any segment in the data is missing from the seed.
+
+**Why:** The price recommendation needs to know which rates Littlewood's rule can close and which guests do not respond to price. Business travellers and airline crews travel regardless of price, so cutting rates for them only loses revenue. Groups stay price-sensitive: hotels often accept lower group rates to win F&B and ancillary revenue.
+
+**Considered:** Treating Groups as negotiated. In practice there is overlap: recurring groups such as touring orchestras at a 3-star hotel travel on multi-year contracts (not closable at short notice), but are budget-driven and price-sensitive at renegotiation. The data cannot separate them, so Groups stay discounted and elastic; contract renegotiation is the use case for the planned group displacement analysis.
