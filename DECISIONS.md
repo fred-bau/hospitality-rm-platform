@@ -126,8 +126,23 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** The dataset has no room count. The busiest night is a lower bound, and it sits only 2–4 rooms above the 95th percentile (183 and 224), a ceiling that suggests full hotels. Implied average occupancy (about 80% resort, 75% city) is plausible.
 **Considered:** A fixed number typed into the seed (no basis in the data); a buffer above the busiest night (arbitrary).
 
+## 025 – Pickup forecast: method, test split and accuracy measure (2026-12-03)
 
-## 027 – Forecast error as actual − forecast, bias tracked next to accuracy
+**Decision:** Forecast final rooms per night with the additive pickup method: rooms on the books + the average remaining pickup for the same hotel, weekday and days before arrival, capped at assumed capacity. Learn from nights before 1 July 2016 (`forecast_test_start`), test only on later nights. Benchmark: "same as last year" (final rooms 364 days earlier). Headline measure: WAPE, with MAPE alongside.
+
+**Why:** The pickup method is what most hotels and RMS tools start from (and the additive method taught in the Cornell RM programme), and it can be explained to a hotelier in one sentence. Splitting by time keeps the test honest: no night is used both to learn and to grade (leakage), enforced by `assert_no_leakage_in_forecast`. WAPE weights every room equally; MAPE overstates error on quiet low-season nights with small room counts (resort at 30 days: 21% MAPE vs. 7% WAPE).
+
+**Considered:** Multiplicative pickup (unstable when few rooms are on the books far out); statistical or ML models (harder to explain, little gain at this scale, kept for later); a rolling forecast that only learns from nights already finished on the forecast date (strictest; removes a small boundary leakage of up to 90 days, documented as a known limitation).
+
+## 026 – Only test on nights with complete data (2026-12-03)
+
+**Decision:** Exclude stay dates after the last arrival date in the source (31 August 2017) from the forecast test. The cut-off is derived from the data, not typed in, and checked by `assert_forecast_within_data_window`.
+
+**Why:** The source stops at arrivals on 31 August 2017. September 2017 nights only contain guests who arrived earlier and stayed on, so they show 20–40 rooms sold instead of about 200. Left in, they produced errors of 368% to 2,712% (MAPE) for that month and distorted every average.
+
+**Considered:** Hard-coding '2017-08-31' (would break silently if the data changed); keeping the nights in the test (pollutes the averages). Since then centralised
+
+## 027 – Forecast error as actual − forecast, bias tracked next to accuracy (2026-12-04)
 
 **Decision:** Errors are measured as actual − forecast (positive = demand underestimated), the convention taught in the Cornell RM programme. Every accuracy figure is reported together with bias.
 
@@ -135,7 +150,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** Keeping forecast − actual (the original column): works, but contradicts the industry convention and invites sign mistakes.
 
-## 028 – Three-way time split: learn, calibrate, test
+## 028 – Three-way time split: learn, calibrate, test (2026-12-04)
 
 **Decision:** Pickup averages are learned from Jul 2015 – Jun 2016; bias and spread are measured on Jul – Dec 2016; price recommendations are tested only on decisions made on or after 1 Jan 2017 (`recommendation_test_start`). Enforced by `assert_calibration_before_test_period`.
 
@@ -143,7 +158,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** Measuring errors on the full test period (leaks); a rolling calibration (strictest, more complex, kept for later).
 
-## 029 – Sell-out probability: bell curve close in, measured errors far out
+## 029 – Sell-out probability: bell curve close in, measured errors far out (2026-12-04)
 
 **Decision:** The chance that a night ends at 95%+ occupancy is computed with a normal distribution (the NORMDIST approach) up to 30 days out, and from the measured calibration errors beyond 30 days.
 
@@ -151,7 +166,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** A fixed forecast threshold (ignores uncertainty); a bell curve at every distance (wrong far out); measured errors at every distance (valid, but loses the link to the Cornell method where it fits).
 
-## 030 – No price cuts for the city beyond 30 days
+## 030 – No price cuts for the city beyond 30 days (2026-12-04)
 
 **Decision:** The city hotel's recommendations can raise or hold, but not lower prices, more than 30 days before arrival.
 
@@ -159,7 +174,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** Correcting the bias and allowing cuts (the correction itself is uncertain at that distance); applying the rule to the resort too (its forecast is unbiased far out).
 
-## 031 – Demand bands: compression absolute, resort relative to season
+## 031 – Demand bands: compression absolute, resort relative to season (2026-12-04)
 
 **Decision:** Compression = forecast final occupancy of 95%+ for both hotels. For the resort, "strong" and "soft" are judged against that month's normal occupancy (learned before the test period); the city uses fixed thresholds.
 
@@ -167,7 +182,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** One set of thresholds for both (tells the resort to cut all summer and never raise in winter); seasonal norms for the city (built on unreliable data).
 
-## 032 – Segment-aware actions and Cornell restrictions
+## 032 – Segment-aware actions and Cornell restrictions (2026-12-04)
 
 **Decision:** Price cuts are suppressed where the remaining pickup for that weekday is mostly inelastic (Corporate, Aviation); the reason then points to leisure and OTA demand instead. Recommendations can also include closing discounted rates (Littlewood: when P(sell out) > discounted rate ÷ full rate) and a 2-night minimum stay on a compression night next to a soft night.
 
@@ -175,7 +190,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** Price only (simpler, less realistic); full nesting with EMSR across all segments (more than this data supports).
 
-## 033 – Overbooking with walk cost at 2.25 × room rate
+## 033 – Overbooking with walk cost at 2.25 × room rate (2026-12-04)
 
 **Decision:** Overbook while the probability of walking a guest stays below R ÷ (R + D), with D = 2.25 × R, giving a threshold of about 0.31. A sensitivity check is shown at 2.0 and 2.5.
 
@@ -183,7 +198,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** A fixed euro amount (ignores that walks cost more on expensive nights); a higher multiplier for returning guests (they are not the ones walked in practice).
 
-## 034 – One central flag for complete nights
+## 034 – One central flag for complete nights (2026-12-04)
 
 **Decision:** `dim_date.is_complete_night` marks nights between the first and last arrival date in the source (1 Jul 2015 – 31 Aug 2017). Every model that needs the data window uses this flag instead of its own rule.
 
@@ -191,7 +206,7 @@ Each entry: what was decided, why, and what else was considered.
 
 **Considered:** Repeating the rule in each model (drifts over time); deleting the nights (the dashboard should show them, labelled). Known minor edge: the first days of July 2015 miss guests who arrived in June and stayed on; accepted, as it affects only a few nights.
 
-## 035 – "Same time last year" flagged where last year's data is incomplete
+## 035 – "Same time last year" flagged where last year's data is incomplete (2026-12-04)
 
 **Decision:** Year-on-year comparisons carry `is_stly_reliable`. It is false when last year's night lies outside the data window, or falls in a month listed in the seed `data_quality_periods` (city Jul–Aug 2015, Nov 2015 – Jan 2016; resort Jan 2016). Months are listed when their volume was under 75% of the same month a year later.
 
@@ -200,7 +215,7 @@ Each entry: what was decided, why, and what else was considered.
 **Considered:** A formula applied automatically (would also flag real demand drops, which a pace report must show); dropping these comparisons (hides the issue instead of documenting it). Real growth and missing data cannot be fully separated here; the list is a documented judgment.
 
 
-## 036 – Market segments: rate tier and price sensitivity
+## 036 – Market segments: rate tier and price sensitivity (2026-12-04)
 
 **Decision:** The seed `market_segments` labels each segment. Online TA and Direct are full (public) rates; Offline TA/TO and Groups are discounted rates that can be closed when demand is high; Corporate and Aviation are negotiated contract rates and inelastic; Complementary and Undefined take no rate decisions. A test fails if any segment in the data is missing from the seed.
 
