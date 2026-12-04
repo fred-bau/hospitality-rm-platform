@@ -222,3 +222,12 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** The price recommendation needs to know which rates Littlewood's rule can close and which guests do not respond to price. Business travellers and airline crews travel regardless of price, so cutting rates for them only loses revenue. Groups stay price-sensitive: hotels often accept lower group rates to win F&B and ancillary revenue.
 
 **Considered:** Treating Groups as negotiated. In practice there is overlap: recurring groups such as touring orchestras at a 3-star hotel travel on multi-year contracts (not closable at short notice), but are budget-driven and price-sensitive at renegotiation. The data cannot separate them, so Groups stay discounted and elastic; contract renegotiation is the use case for the planned group displacement analysis.
+
+
+## 037 – Sell-out probabilities reported as measured, not re-tuned on the test period (2026-12-04)
+
+**Decision:** The probabilities in `rpt_price_signals` are used as computed from the calibration period. Their accuracy on 2017 is reported, not corrected. Raise sizes in the recommendation scale with the probability instead of treating all compression nights alike. All thresholds are dbt vars (`compression_occupancy`, `compression_probability`, band and momentum settings).
+
+**Why:** Adjusting the probabilities with 2017 outcomes and then grading on 2017 would be leakage. The check shows the ranking is reliable everywhere and close-in resort probabilities are well calibrated; city probabilities run low because 2017 demand outgrew the history. The existing safeguards already fit this: far-out moves capped, no early cuts for the city.
+
+**Considered:** Re-calibrating on 2017 (leakage); a longer calibration window (not available in this dataset; possible in Track B).

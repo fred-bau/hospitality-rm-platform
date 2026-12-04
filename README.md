@@ -69,6 +69,17 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
 
+### Pricing signals: can the sell-out probabilities be trusted?
+
+For every night and decision date in 2017, the model estimates the chance of ending at 95%+ occupancy (bell curve up to 30 days out, measured calibration errors beyond). Graded afterwards against what actually happened:
+
+- **Resort, up to 30 days out: well calibrated.** Nights given ~50% reached 95% occupancy 49% of the time; ~74% → 70%; ~86% → 87%.
+- **Higher probability always meant more nights sold out**, for both hotels and both methods, so the ranking that drives decisions works.
+- **City: probabilities consistently too low** (e.g. ~75% → 86%), most of all far out: nights given ~7% chance 31–90 days out sold out 36% of the time. 2017 demand outgrew the history the model learned from. This confirms the rule against early discounting for the city (decision 030).
+- **Far out, probabilities are less sharp** (resort ~84% → 74%), so far-out price moves stay small.
+- About two thirds of all 2017 decisions fall on likely compression nights: both hotels were full most of the year, consistent with the rate-driven growth found earlier.
+- The probabilities were not adjusted using these results: tuning on the period being graded would be leakage (decision 037).
+
 ### Forecast accuracy (pickup method vs. "same as last year")
 
 The forecast predicts final rooms sold per night: rooms on the books + the average pickup still to come for the same hotel, weekday and days before arrival (capped at capacity). It learns from nights before 1 July 2016 and is tested only on later nights, up to the last arrival date in the data (31 Aug 2017), 427 nights per hotel.
