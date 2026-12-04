@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: market_segments
+    description: "Rate tier and price sensitivity per market segment, used by the price recommendation."
+    columns:
+      - name: market_segment
+        data_tests:
+          - unique
+          - not_null
+      - name: rate_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['full', 'discounted', 'negotiated', 'none']
+      - name: price_sensitivity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['elastic', 'inelastic', 'none']

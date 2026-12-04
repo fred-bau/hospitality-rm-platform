@@ -1,0 +1,9 @@
+market_segment,rate_tier,price_sensitivity,note
+Online TA,full,elastic,Transient bookings via OTAs at public rates; compares prices across sites
+Direct,full,elastic,Transient bookings direct with the hotel at public rates
+Offline TA/TO,discounted,elastic,Tour operators and wholesalers on contracted lower rates
+Groups,discounted,elastic,Negotiated group rates; price is part of the negotiation
+Corporate,negotiated,inelastic,Company agreements; travel is needed regardless of price
+Aviation,negotiated,inelastic,Airline crews on contracted rates; demand set by flight schedules
+Complementary,none,none,Free stays; no rate decision applies
+Undefined,none,none,Segment not recorded in the source
