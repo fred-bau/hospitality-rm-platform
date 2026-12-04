@@ -93,6 +93,47 @@ What this means:
 Data edges found on the way:
 - The source stops at arrivals on 31 Aug 2017, so September 2017 nights only hold guests who were already in house (20–40 rooms instead of ~200). They are excluded from the test (decision 026).
 - Known limitation: the training period uses nights up to 30 June 2016, some of which had not happened yet when an early-July forecast 90 days out would have been made. A rolling forecast would remove this (decision 025).
+- **Data window and unreliable "last year":** nights after 31 Aug 2017 are flagged `is_complete_night = false`. Year-on-year comparisons are flagged `is_stly_reliable = false` where last year falls outside the data or in a month with clearly incomplete data (city Jul–Aug 2015, Nov 2015 – Jan 2016; resort Jan 2016). Reliable comparisons: 288 of 806 city nights, 411 of 806 resort nights. See decisions 034 and 035.
+
+### Forecast bias and spread
+
+Measured on the test period (Jul 2016 – Aug 2017), error = actual − forecast (positive = demand underestimated):
+
+| Days out | City: bias | City: typical spread (RMSE) | City: 8 nights in 10 within | Resort: bias | Resort: spread | Resort: 8 in 10 within |
+|---|---|---|---|---|---|---|
+| 1 | −0.4 | 2.6 | −3 to +3 | −0.9 | 3.2 | −4 to +3 |
+| 7 | +0.2 | 7.2 | −8 to +9 | −0.8 | 8.3 | −8 to +11 |
+| 14 | −1.5 | 9.4 | −12 to +11 | +1.0 | 13.7 | −9 to +18 |
+| 30 | +1.5 | 16.8 | −14 to +26 | +3.2 | 17.1 | −11 to +26 |
+| 60 | +13.8 | 32.6 | −11 to +56 | +1.8 | 21.2 | −16 to +34 |
+| 90 | +17.1 | 36.3 | −12 to +67 | +1.3 | 21.8 | −17 to +38 |
+
+What this means:
+- **Unbiased from 30 days in** for both hotels: misses go both ways and cancel out on average.
+- **The city forecast runs about 15 rooms too low 60–90 days out.** It learned its pickup from the thin 2015 data. A price rule using it far out would cut prices on nights that end up full: the dilution risk. Hence no price cuts beyond 30 days for the city (decision 030).
+- **Far-out errors are lopsided** (city at 90 days: −12 to +67). A normal bell curve (NORMDIST) assumes symmetric misses, so it is only used up to 30 days out; further out, probabilities come from the measured errors (decision 029).
+- These figures come from the test period and are shown for transparency only. The pricing rules use the same measures taken from the calibration period (Jul–Dec 2016), so they never see the period they are graded on (decision 028).
+
+## Methods from the Cornell Revenue Management certificate
+
+How the course methods map onto this project:
+
+| Method | Where it lives here | Status |
+|---|---|---|
+| Booking curves, average rooms on hand by days before arrival | `fct_otb_daily` (every day 0–90, so no "adjusted DBA" needed) | Built |
+| Additive pickup forecast (FC = rooms on hand + average pickup, by weekday) | `rpt_pickup_forecast` | Built |
+| Multiplicative (ratio) forecast | Considered; unstable with few rooms on hand far out (decision 025) | Later extension |
+| Bias (actual − forecast) and accuracy (\|error\|) | `rpt_forecast_calibration`, forecast findings | Built / in progress |
+| Probability of demand above a level (NORMDIST), Littlewood's rule | `rpt_price_recommendation`: chance of selling out, closing discounted rates | Next |
+| Closed to arrival, minimum length of stay | `rpt_price_recommendation`: restriction suggestions | Next |
+| Price sensitivity by segment (business travel inelastic) | Segment-aware actions: no cuts where remaining demand is mostly Corporate | Next |
+| Overbooking: accept while P(walk) < R ÷ (R + D) | `rpt_overbooking`, D = 2.25 × R from front-desk experience | Next |
+| Dilution, rate fences, non-refundable rates | Booking curves by segment (dashboard); finding: city "non-refundable" was 99.7% cancelled (block releases) | Partly built |
+| Value of the last room, group displacement | Later extension | Planned |
+| Fair share, MPI / ARI / RGI | Needs competitor data: Track B | Planned |
+| Price elasticity, regression | Not measurable honestly here: prices were never varied as an experiment, and regression shows association, not causation | Limitation |
+
+Walk cost used for overbooking: about 2–2.5 × the room rate (default 2.25). That covers the replacement room, often at the other hotel's BAR or above on a sold-out night, transport, a goodwill gesture, and the risk of losing a returning guest.
 
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
