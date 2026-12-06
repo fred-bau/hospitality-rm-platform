@@ -256,3 +256,5 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Every look at the test period followed by a change turns that period into training data (test-set overfitting, a quieter form of leakage). Two changes were made after looking at 2017 results, both to fix logic errors (capacity cap hiding demand; mismatched error definition), not to improve scores. Freezing and tagging proves no further tuning happened.
 
 **Considered:** Continuing to refine on 2017 (results would no longer be trustworthy). Known limitation left in place: the reason text pairs capped occupancy with a demand-based probability.
+
+**Correction (2026-12-06):** The tag `model-freeze-backtest` was created before the final model files were committed and points to an earlier commit (dd48880). The final frozen model is in commit 24570ae, made before the backtest was run, and is tagged `model-freeze-backtest-final`. The three model files have not changed since (verified with `git diff` against that tag). The original tag is kept, not moved, because it was already published.
