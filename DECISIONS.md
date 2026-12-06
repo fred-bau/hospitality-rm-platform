@@ -258,3 +258,27 @@ Each entry: what was decided, why, and what else was considered.
 **Considered:** Continuing to refine on 2017 (results would no longer be trustworthy). Known limitation left in place: the reason text pairs capped occupancy with a demand-based probability.
 
 **Correction (2026-12-06):** The tag `model-freeze-backtest` was created before the final model files were committed and points to an earlier commit (dd48880). The final frozen model is in commit 24570ae, made before the backtest was run, and is tagged `model-freeze-backtest-final`. The three model files have not changed since (verified with `git diff` against that tag). The original tag is kept, not moved, because it was already published.
+
+
+## 041 – Challenger: forecast plus a bookings-on-hand safety net (2026-12-06)
+
+**Decision:** Alongside the frozen model (champion), a challenger is graded on the same 2017 decisions. It changes one thing: once rooms on the books reach what a normal night of that month ends at (capped at 80%; 80% where no reliable norm exists), the recommendation becomes at least +5% and can no longer be a cut. Otherwise it is identical to the champion.
+
+**Why:** The champion missed sold-out resort nights in peak season, where its seasonal bands left no room for "strong". The principle behind the safety net holds for any hotel and year: once you have secured what a normal night achieves, you have little to lose by raising. +5% keeps it modest when the reason for strong demand is unknown. Results: missed sold-out nights 30 days out fell from 41 to 11 (resort) and 16 to 5 (city), while the forecast's early first raise was kept.
+
+**Considered:** Changing the frozen model (would break the freeze, decision 040); the naive rule alone (reliable but late, covering about half the rooms); larger safety-net raises (greedy when the cause of extra demand is unknown). Caveat: proposed after seeing 2017 results, so its 2017 score is not a clean out-of-sample test; validation belongs to Track B.
+
+## 042 – Improvements carried into Track B (2026-12-06)
+
+**Decision:** The following are not applied to the frozen Track A model; they become the starting design for Track B, tested on data no model has seen:
+1. **Safety net built in:** the champion and challenger merge into one design.
+2. **Hysteresis:** a price direction only reverses when the new signal is clear or has held for several days, to stop flip-flopping (44% of resort nights stable vs. 88% for the city).
+3. **Peak-season bands:** absolute thresholds when a month's normal occupancy is near full, since a relative "+10 points" band cannot occur there.
+4. **Consistent reason text:** show demand-based occupancy next to the demand-based sell-out probability, to avoid statements like "98% full, 56% chance of selling out".
+5. **Close-in cuts at the resort:** check why the naive rule did better in the last week (likely its cut rule for nights under 50% booked).
+6. **Longer horizon:** decisions beyond 90 days, since first raises clustered near the 90-day limit.
+7. **Competitor rates:** a comp-set rate feed (simulated in Track B, licensed data for real clients) as an input to recommendations.
+
+**Why:** Each item comes from the 2017 backtest. Fixing them on 2017 and grading on 2017 again would be test-set overfitting; Track B gives a clean test.
+
+**Considered:** Iterating on Track A until all issues are gone (results would no longer be trustworthy).

@@ -69,6 +69,40 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
 
+### Price recommendations: backtest on 2017
+
+Every recommendation made from 1 January 2017 (36,036 decisions: one per night and decision date, 0–90 days out) was graded against how the night actually ended, using the same demand bands as the decisions: a raise was right if the night ended strong or sold out, a cut was right if it ended soft, a hold was right if it ended normal. Three approaches were compared:
+
+- **Model (champion):** forecast, sell-out probability, momentum and guardrails; frozen and tagged in Git before grading.
+- **Challenger:** the same model plus one safety net: once rooms on the books reach what a normal night of that month ends at (at most 80%), raise at least 5% and never cut. Proposed after seeing the results, on a principle that holds for any hotel, so its 2017 score is flattering.
+- **Naive rule:** what many small hotels do without a forecast: raise at 80% booked, cut when under 50% booked 14 days or less before arrival.
+
+**Missed sold-out nights, 30 days out** (night sold out, but the recommendation was not to raise):
+
+| | Model | Challenger | Naive |
+|---|---|---|---|
+| City (139 nights) | 16 | **5** | 21 |
+| Resort (109 nights) | 41 | **11** | 17 |
+
+**Timing on sold-out nights:** when did each approach first recommend a raise, and how many rooms were still to be sold after it?
+
+| | First raise (days out) | Rooms sold after the first raise |
+|---|---|---|
+| City: model / challenger | 85 | **59** |
+| City: naive | 67 | 30 |
+| Resort: model / challenger | 83 | **34** |
+| Resort: naive | 69 | 25 |
+
+What this shows:
+- **Forecast for timing, bookings on hand as a safety net.** The forecast raises 2–3 weeks earlier and covers about twice as many rooms in the city; the safety net catches the nights the forecast underestimates. From 8 days out, the challenger was right most often and missed least (city: 85% right, 6–7% missed).
+- **The naive rule is reliable but late.** It is almost never wrong because it only acts once the outcome is nearly certain, and by then most rooms were sold at the old price. Close to arrival it stays strong (city 90% right in the last week).
+- **"% right" alone would have misled.** On that measure the naive rule looked best; only the timing view shows what each approach is worth. Choosing the metric mattered as much as building the model.
+- **Restrictions held up:** discounted rates were closed on nights that really filled 84–99% of the time; 2-night minimum stays were justified 72–100% of the time.
+- **Stability:** 88% of city nights never switched between raise and cut, but only 44% of resort nights; some resort nights flip-flopped 5–9 times, which a real hotel could not follow.
+- **Limits:** this grades the direction of decisions, not revenue: what would have sold at another price cannot be known from this data. As an order of magnitude only: at a €100 rate, +5% on 29 extra city rooms per sold-out night across 140 nights would be about €20,000 a year, if those rooms still sold at the higher price.
+
+Improvements for Track B are listed in decision 042.
+
 ### Pricing signals: can the sell-out probabilities be trusted?
 
 For every night and decision date in 2017, the model estimates the chance of ending at 95%+ occupancy: a bell curve up to 30 days out, measured calibration errors beyond, always on unconstrained demand (what is wanted, not what can be sold). Graded afterwards against what actually happened, final model:
