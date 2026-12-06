@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rpt_price_recommendation_challenger
+    description: "Challenger to the frozen recommendation: same decisions plus a safety net (decision 041). Raise at least safety_net_min_raise, never cut, once rooms on the books reach a normal night's final occupancy for that month (capped at naive_raise_otb)."
+    columns:
+      - name: challenger_id
+        data_tests:
+          - unique
+          - not_null
+      - name: challenger_action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['raise', 'hold', 'lower']

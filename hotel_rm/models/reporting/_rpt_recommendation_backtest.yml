@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rpt_recommendation_backtest
+    description: "Grades every 2017 price recommendation, and a naive no-forecast rule, against how the night actually ended. Grading only; nothing in the pricing model reads from it."
+    columns:
+      - name: backtest_id
+        data_tests:
+          - unique
+          - not_null
+      - name: decision_grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['right', 'wrong', 'neutral', 'missed raise', 'missed cut']

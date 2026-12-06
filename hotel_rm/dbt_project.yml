@@ -55,3 +55,7 @@ vars:
   far_out_days: 30
   far_out_max_change: 0.05
   inelastic_share_no_cut: 0.5
+  naive_raise_otb: 0.80
+  naive_lower_otb: 0.50
+  naive_lower_days: 14
+  safety_net_min_raise: 0.05
