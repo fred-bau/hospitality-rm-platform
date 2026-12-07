@@ -282,3 +282,25 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Each item comes from the 2017 backtest. Fixing them on 2017 and grading on 2017 again would be test-set overfitting; Track B gives a clean test.
 
 **Considered:** Iterating on Track A until all issues are gone (results would no longer be trustworthy).
+
+
+## 043 – Overbooking re-learned monthly, cautious end of the plateau (2026-12-07)
+
+**Decision:** Alongside the fixed overbooking level (decision 033), a challenger re-learns the level each month from the previous 6 months of nearly full nights that had already happened (window ending 8 days before the month), and picks the lowest level within 0.5 room rates of the best net value. With fewer than 20 nights to learn from, it does not overbook. Enforced by `assert_rolling_window_before_decisions`.
+
+**Why:** The fixed city level failed out of sample (−176 room rates, 611 walks) because late cancellations fell steadily from 2015–16 to 2017. Diagnostics ruled out block releases as the cause. Re-learning monthly accounted for about 80% of the city's recovery (to +612); the cautious choice for the rest, halving walks again. On a flat value curve, choosing fewer walks protects costs the 2.25× does not fully capture (reviews, regulars) and the uncertainty of where the peak really is.
+
+**Considered:** Keeping the fixed level (failed for the city); rule level with re-learning (better, but more walks); a longer window (slower to react). For the resort, whose behaviour was stable, both changes cost value (+195 fixed vs +143), showing the right setting depends on the hotel. Caveat: designed after seeing 2017 results.
+
+## 044 – Overbooking improvements carried into Track B (2026-12-07)
+
+**Decision:** Not applied to Track A; the starting design for Track B:
+1. **Measure stability, then choose the setting:** compare recent shrinkage with the longer history; stable hotels get a long window and the rule level, shifting ones a short window and the cautious choice.
+2. **Forecast shrinkage from the bookings on hand:** refundable vs non-refundable, channel, segment and lead time, instead of a night-level average, so the level reacts to what is actually booked.
+3. **Treat planned releases separately:** group blocks with known cutoff dates are not random shrinkage.
+4. **Per weekday and season** where the data supports it.
+5. **Value guaranteed no-shows correctly:** their revenue is kept, so refilling their room earns twice.
+
+**Why:** Each comes from the 2017 overbooking backtest; fixing them on 2017 and grading on 2017 again would be test-set overfitting.
+
+**Considered:** Further iterations on Track A (results no longer trustworthy).

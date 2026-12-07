@@ -69,6 +69,28 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
 
+### Overbooking: how many rooms to sell beyond capacity
+
+Method (Cornell rule): keep accepting reservations beyond capacity while the chance of walking that extra guest stays below R ÷ (R + D), with walk cost D = 2.25 × the room rate, a threshold of about 0.31. "Shrinkage" is the number of rooms on the books 7 days before arrival that never became a stay (late cancellations, no-shows, released holds). Learned from nearly full nights (80%+ booked 7 days out).
+
+Learned from Jul 2015 – Dec 2016: overbook the **city by 10 rooms**, the **resort by 2**. The answer barely changes for walk costs between 2.0× and 2.5×, and the rule agrees with the money calculation (rooms filled − 2.25 × walks).
+
+Backtest on 2017's nearly full nights (city 181, resort 161), in units of one room rate:
+
+| | City: net | City: walks | Resort: net | Resort: walks |
+|---|---|---|---|---|
+| Fixed level (learned once) | −176 | 611 | **+195** | 39 |
+| Re-learned monthly, rule level | +473 | 263 | +177 | 63 |
+| Re-learned monthly, cautious choice | **+612** | **127** | +143 | **24** |
+
+What happened:
+- **City late cancellations fell steadily**, from about 7–8% of rooms on the books in 2015–16 to 2–4% in 2017. A level learned once overbooked for a past that no longer existed: 611 walks on 142 nights. Planned block releases were not the cause (few were late, none after mid-2016); ordinary late guest cancellations fell.
+- **Re-learning monthly from the previous 6 months** (only nights that had already happened) turned the city from −176 to +473; choosing the cautious end of the value plateau (lowest level within 0.5 room rates of the best) added +139 and halved walks again.
+- **The resort's behaviour was stable**, so its fixed level was already right. Re-learning used fewer nights and added noise; caution gave up filled rooms that the 2.25× walk cost did not justify.
+- **Lesson: how often to re-learn, and how cautious to be, depends on how stable the hotel's behaviour is.** Shifting behaviour calls for recent data and caution; stable behaviour for long history and the rule level.
+- **Understated value:** guaranteed no-shows pay anyway, so a refilled room earns the night twice. Net values here count it once.
+- **Caveat:** the monthly re-learning version was designed after seeing the 2017 result; its principles are general, its 2017 score is flattering.
+
 ### Price recommendations: backtest on 2017
 
 Every recommendation made from 1 January 2017 (36,036 decisions: one per night and decision date, 0–90 days out) was graded against how the night actually ended, using the same demand bands as the decisions: a raise was right if the night ended strong or sold out, a cut was right if it ended soft, a hold was right if it ended normal. Three approaches were compared:
