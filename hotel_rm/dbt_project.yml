@@ -59,3 +59,9 @@ vars:
   naive_lower_otb: 0.50
   naive_lower_days: 14
   safety_net_min_raise: 0.05
+  overbooking_lead_days: 7
+  overbooking_min_otb: 0.80
+  overbooking_max_level: 30
+  overbooking_window_months: 6
+  overbooking_plateau_tolerance: 0.5
+  overbooking_min_nights: 20

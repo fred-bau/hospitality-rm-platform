@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: fct_night_shrinkage
+    description: "Per hotel and night: rooms on the books overbooking_lead_days before arrival, how many of them disappeared (late cancellations, no-shows), and one-night first-time guests as walk candidates."
+    columns:
+      - name: night_id
+        data_tests:
+          - unique
+          - not_null

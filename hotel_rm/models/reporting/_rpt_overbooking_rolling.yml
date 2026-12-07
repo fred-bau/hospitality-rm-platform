@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: rpt_overbooking_rolling
+    description: "Overbooking level re-learned each month of the test period from the preceding overbooking_window_months of nearly full nights that had already happened; cautious end of the value plateau (decision 043)."
+    columns:
+      - name: rolling_id
+        data_tests:
+          - unique
+          - not_null
+      - name: chosen_level
+        data_tests:
+          - not_null

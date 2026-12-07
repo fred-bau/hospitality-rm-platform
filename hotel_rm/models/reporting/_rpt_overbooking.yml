@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: rpt_overbooking
+    description: "Probability of walking the k-th extra guest, expected walks and rooms filled per overbooking level, learned from nearly full nights before the test period (decision 033)."
+    columns:
+      - name: overbooking_id
+        data_tests:
+          - unique
+          - not_null
