@@ -27,6 +27,7 @@ models:
     reporting:
       +materialized: table
       +schema: reporting
+    dashboard: {+materialized: table, +schema: dashboard}
 
 seeds:
   hotel_rm:

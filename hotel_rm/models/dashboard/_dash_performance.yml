@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dash_performance
+    description: "Dashboard page 1: daily rooms and revenue per hotel, complete nights only; last-year figures only where reliable (decisions 034, 035)."
+    columns:
+      - name: hotel_day_id
+        data_tests:
+          - unique
+          - not_null

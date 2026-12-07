@@ -304,3 +304,20 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Each comes from the 2017 overbooking backtest; fixing them on 2017 and grading on 2017 again would be test-set overfitting.
 
 **Considered:** Further iterations on Track A (results no longer trustworthy).
+
+
+## 045 – Dashboard architecture: dashboard layer, prod target, live connection (2026-12-07)
+
+**Decision:** Data Studio (formerly Looker Studio) reads only from `prod_dashboard`: one small `dash_` table per dashboard page, built by dbt with `--target prod` into separate `prod_` datasets. Development stays in `dbt_dev_*` and can never affect what viewers see. Each page uses a live BigQuery data source with owner's credentials and Data Studio's 12-hour cache. Dashboard tables hold only additive columns (rooms, revenue); ratios (occupancy, ADR, RevPAR) are calculated in Data Studio as sums first, then divide.
+
+**Why:** All logic stays in dbt, where it is tested; the BI tool only displays. Small tables keep page loads fast and cheap: a few MB per load against BigQuery's free monthly terabyte. Storing ratios would invite averaging them across rows, which gives wrong results.
+
+**Considered:** Data Studio extracts (no BigQuery queries per view, but a second data source to maintain per page and fields that do not carry over; rejected as complexity without real benefit at these table sizes); a hard BigQuery daily query quota (not adjustable for this account; the €5 budget alert, caching and small tables remain the safeguards); connecting reports to reporting or marts tables directly (logic and filters would move into the BI tool).
+
+## 046 – Year-on-year comparisons on matched nights only (2026-12-07)
+
+**Decision:** `dash_performance` carries this year's rooms and revenue twice: all complete nights (headline KPIs) and `_cmp` columns limited to nights with a reliable last year (decision 035). "vs last year" KPIs compare `_cmp` with `_stly`, so both sides cover exactly the same nights, using the same-weekday night 364 days earlier. Data Studio's built-in period comparison is not used.
+
+**Why:** Summed over a period, all of this year's nights against only last year's reliable nights compares different sets of nights. The effect is large for the city: 154 of its 429 otherwise comparable nights (36%) fall on flagged months; 7% for the resort. Comparable nights: city 61 in 2016 (30 Aug – 29 Oct) and 214 in 2017 (30 Jan – 31 Aug); resort 184 and 214. The built-in comparison uses calendar dates (365 days, mismatched weekdays) and ignores reliability flags.
+
+**Considered:** Comparing per night and averaging the changes (wrong for any period longer than a night); filtering the whole dashboard to comparable nights (headline KPIs would lose the nights without a last year).
