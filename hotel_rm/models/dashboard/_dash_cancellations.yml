@@ -7,6 +7,7 @@ models:
       lead-time band and cancellation-timing band. Guest cancellations, block releases,
       released holds, no-shows and stays are counted separately, so block releases do not
       inflate the guest cancellation rate. Rate outliers are excluded from revenue.
+      Outcome definitions match rpt_cancellations; adds cancellation timing for the dashboard.
     columns:
       - name: cancellation_row_id
         description: Hotel, month, segment and both bands joined into one key.

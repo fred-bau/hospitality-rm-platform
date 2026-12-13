@@ -2,6 +2,7 @@
 -- x lead-time band x cancellation-timing band, with counts per outcome.
 -- Outcomes are kept apart: guest cancellations, block releases, released holds,
 -- no-shows and stays (decision 048). Rate outliers are left out of revenue.
+-- Outcome definitions match rpt_cancellations; adds cancellation timing for the dashboard.
 
 with bookings as (
 
