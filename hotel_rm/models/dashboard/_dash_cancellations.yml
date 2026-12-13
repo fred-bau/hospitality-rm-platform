@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: dash_cancellations
+    description: >
+      Dashboard page 3 (cancellations). One row per hotel, arrival month, market segment,
+      lead-time band and cancellation-timing band. Guest cancellations, block releases,
+      released holds, no-shows and stays are counted separately, so block releases do not
+      inflate the guest cancellation rate. Rate outliers are excluded from revenue.
+    columns:
+      - name: cancellation_row_id
+        description: Hotel, month, segment and both bands joined into one key.
+        data_tests:
+          - unique
+          - not_null
+      - name: hotel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['city', 'resort']
+      - name: cancellation_timing_band
+        description: Days between cancellation and arrival, in the same bands as lead time. '0) Not cancelled' for everything else.
+      - name: late_guest_cancellations
+        description: Guest cancellations made 7 days or less before arrival (the same 7 days as the overbooking model).
