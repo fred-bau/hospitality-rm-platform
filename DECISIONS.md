@@ -332,3 +332,12 @@ Each entry: what was decided, why, and what else was considered.
 - The four summary figures cover the next 30 nights only (the decision window); the charts cover all 90.
 - Last year's figures are shown only for reliable nights (decision 035); missing nights appear as gaps, not zeros.
 - Line charts use a zero baseline for room counts so differences are not exaggerated.
+
+## 048 – Cancellations page: guest cancellations kept apart from releases (2026-12-13)
+
+**Decision:** The cancellations page separates five outcomes: stays, guest cancellations, block releases, released holds and no-shows. The headline cancellation rate counts guest cancellations only.
+
+**Why:** In this dataset about a third of "cancelled" bookings are rooms that groups or tour operators handed back unsold. Counting them as guest cancellations would raise the city hotel's rate from 24% to about 41%. Releases are a contract and allotment question; guest cancellations are what overbooking has to absorb (page 6).
+
+**Details:** Cancellation timing uses the same bands as lead time. Late guest cancellations are those made 7 days or less before arrival, matching the overbooking model. Rate outliers (2 bookings) are left out of revenue. A test checks that every booking appears exactly once and that the outcomes add up.
+
