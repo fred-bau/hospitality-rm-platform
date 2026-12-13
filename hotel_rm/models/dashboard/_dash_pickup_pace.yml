@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dash_pickup_pace
+    description: "Dashboard page 2: for each 'as of' date (every Monday), the next 90 complete nights with rooms on the books, 7-day pickup and last year's position at the same distance (matched nights only)."
+    columns:
+      - name: pace_id
+        data_tests:
+          - unique
+          - not_null
