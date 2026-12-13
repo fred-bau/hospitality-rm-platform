@@ -341,3 +341,11 @@ Each entry: what was decided, why, and what else was considered.
 
 **Details:** Cancellation timing uses the same bands as lead time. Late guest cancellations are those made 7 days or less before arrival, matching the overbooking model. Rate outliers (2 bookings) are left out of revenue. A test checks that every booking appears exactly once and that the outcomes add up.
 
+## 049 – Channels page: net revenue by stay month, capacity grid (2026-12-13)
+
+**Decision:** The channels page is built on rpt_netrevpar_by_channel: revenue by stay month (the night it is earned), stays only, commission from the assumed rates in channel_commissions. dash_channels gives every segment a row in every complete month, each carrying the hotel's full monthly capacity, and RevPAR is calculated as revenue / (capacity / number of segments).
+
+**Why:** Capacity belongs to the hotel and month, not to a segment. Adding it up across segment rows would divide RevPAR several times over. With the grid, one formula is correct for the whole hotel, for a single segment and for any month. Check: city gross RevPAR from this table is about €80, matching the performance page.
+
+**Note:** Commission rates are assumptions (the dataset has none). Net figures show the direction of the difference between sources, not exact contract values.
+
