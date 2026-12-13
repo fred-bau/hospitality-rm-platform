@@ -321,3 +321,14 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Summed over a period, all of this year's nights against only last year's reliable nights compares different sets of nights. The effect is large for the city: 154 of its 429 otherwise comparable nights (36%) fall on flagged months; 7% for the resort. Comparable nights: city 61 in 2016 (30 Aug – 29 Oct) and 214 in 2017 (30 Jan – 31 Aug); resort 184 and 214. The built-in comparison uses calendar dates (365 days, mismatched weekdays) and ignores reliability flags.
 
 **Considered:** Comparing per night and averaging the changes (wrong for any period longer than a night); filtering the whole dashboard to comparable nights (headline KPIs would lose the nights without a last year).
+
+## 047 – Pickup and pace page: weekly Monday snapshots (2026-12-13)
+
+**Decision:** The dashboard's pickup and pace page shows the hotel as it looked on a chosen Monday ("as of" date), for the 90 nights ahead. Only Mondays are offered. The default is 5 June 2017, the latest Monday with an almost complete 90-night view (87 nights; the data ends 31 August 2017).
+
+**Why:** A weekly snapshot is how revenue meetings usually work, and it keeps the table small (about 20,600 rows instead of one row per day). Pickup is measured over the 7 days before each Monday, so "picked up since last Monday" lines up with the snapshot.
+
+**Details:**
+- The four summary figures cover the next 30 nights only (the decision window); the charts cover all 90.
+- Last year's figures are shown only for reliable nights (decision 035); missing nights appear as gaps, not zeros.
+- Line charts use a zero baseline for room counts so differences are not exaggerated.
