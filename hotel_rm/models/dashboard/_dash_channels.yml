@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: dash_channels
+    description: >
+      Dashboard page 4 (channels and net revenue). One row per hotel, stay month and market
+      segment, built on rpt_netrevpar_by_channel; complete months only. Every segment has a row
+      in every month (zeros where nothing was sold) carrying the full monthly capacity, so
+      RevPAR = revenue / (rooms_available / number of segments). Commission uses the ASSUMED
+      rates in channel_commissions.
+    columns:
+      - name: channel_row_id
+        data_tests:
+          - unique
+          - not_null
+      - name: hotel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['city', 'resort']
+      - name: rooms_available
+        description: Capacity of the whole hotel for the month, repeated on every segment row.
