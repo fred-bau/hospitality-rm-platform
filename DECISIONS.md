@@ -349,3 +349,10 @@ Each entry: what was decided, why, and what else was considered.
 
 **Note:** Commission rates are assumptions (the dataset has none). Net figures show the direction of the difference between sources, not exact contract values.
 
+## 050 – Direct and Corporate no longer at 0% distribution cost (2026-12-14)
+
+**Decision:** The channel_commissions seed now charges 3% for Direct and 3% for Corporate (both previously 0%). This revises the original seed values, which were set when channel_commissions was created and not recorded as a decision until now. Full list of assumed rates: Online TA 17%, Offline TA/TO 15%, Groups 5%, Direct 3%, Corporate 3%, Aviation, Complementary and Undefined 0%.
+
+**Why:** Neither source is free. Direct bookings carry booking-engine and card fees, typically a few euros per booking, roughly 1.5–3% of a stay's value. Corporate bookings usually come through travel management companies and the GDS, which charge a fee per booking; negotiated corporate rates are often non-commissionable, so no 10% agent commission is added. A percentage keeps the model simple; a flat fee per booking would need booking counts per segment in rpt_netrevpar_by_channel.
+
+**Effect:** Net ADR for Direct falls by about €4 (city €120 → about €116), still clearly above Online TA (€97). The ranking of segments does not change. All rates remain assumptions; the dataset holds no commission data.
