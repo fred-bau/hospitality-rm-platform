@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: dash_forecast_pricing
+    description: >
+      Dashboard page 5 (forecast and pricing). One row per hotel, stay night and "as of" day,
+      test-period stays only. Forecast from rpt_pickup_forecast; recommendations and grades
+      from rpt_recommendation_backtest (null before the decision test period). The _cmp
+      columns hold values only for nights with a last-year figure, so forecast and
+      last-year errors are compared on the same nights.
+    columns:
+      - name: forecast_pricing_id
+        data_tests:
+          - unique
+          - not_null
+      - name: hotel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['city', 'resort']
+      - name: is_monday
+        description: True for Monday "as of" days; the dashboard's As-of drop-down offers only these.
