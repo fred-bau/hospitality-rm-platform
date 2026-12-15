@@ -362,3 +362,9 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** The top half shows one Monday (Mondays from 2 Jan 2017, when price recommendations start): forecast vs actual and the recommended price change for the 90 nights ahead. The bottom half shows the whole test period: forecast error by days before arrival (stays from 1 Jul 2016) and missed raises by distance for model, naive rule and challenger (daily decisions from 1 Jan 2017). The "as of" drop-down is grouped with the top half only, so it does not filter the bottom charts.
 
 **Why:** One Monday shows how the tools behave on a real decision day; the whole period shows how good they are. Forecast and last-year errors are compared on the same nights only (nights with a reliable last-year figure). Missed raises are shown as shares of decisions, not counts, because each night is re-decided every day before arrival.
+
+## 052 – Overbooking page: one table with night and level rows (2026-12-15)
+
+**Decision:** dash_overbooking holds two row types: 'night' (shrinkage per complete night, and for nearly full 2017 nights the value of the fixed, rolling rule and rolling cautious levels) and 'level' (the overbooking curve, levels 0–30). Each chart filters on row_type.
+
+**Why:** One data source lets the hotel selector filter every chart on the page. The value per night uses the same logic as rpt_overbooking (rooms filled minus 2.25 × walks, in room rates). Check: the table reproduces the earlier results exactly (city −176 / +473 / +612, resort +195 / +177 / +143).
