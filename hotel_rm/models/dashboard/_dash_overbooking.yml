@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dash_overbooking
+    description: >
+      Dashboard page 6 (overbooking). Two row types in one table so the hotel selector filters
+      the whole page: 'night' rows (shrinkage per complete night; for nearly full test-period
+      nights, the value of the fixed, rolling rule and rolling cautious overbooking levels) and
+      'level' rows (the overbooking curve from rpt_overbooking). Value logic matches
+      rpt_overbooking; values are in room rates.
+    columns:
+      - name: overbooking_row_id
+        data_tests:
+          - unique
+          - not_null
+      - name: row_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['night', 'level']
+      - name: hotel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['city', 'resort']
