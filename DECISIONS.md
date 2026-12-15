@@ -356,3 +356,9 @@ Each entry: what was decided, why, and what else was considered.
 **Why:** Neither source is free. Direct bookings carry booking-engine and card fees, typically a few euros per booking, roughly 1.5–3% of a stay's value. Corporate bookings usually come through travel management companies and the GDS, which charge a fee per booking; negotiated corporate rates are often non-commissionable, so no 10% agent commission is added. A percentage keeps the model simple; a flat fee per booking would need booking counts per segment in rpt_netrevpar_by_channel.
 
 **Effect:** Net ADR for Direct falls by about €4 (city €120 → about €116), still clearly above Online TA (€97). The ranking of segments does not change. All rates remain assumptions; the dataset holds no commission data.
+
+## 051 – Forecast and pricing page: one "as of" Monday on top, whole test period below (2026-12-15)
+
+**Decision:** The top half shows one Monday (Mondays from 2 Jan 2017, when price recommendations start): forecast vs actual and the recommended price change for the 90 nights ahead. The bottom half shows the whole test period: forecast error by days before arrival (stays from 1 Jul 2016) and missed raises by distance for model, naive rule and challenger (daily decisions from 1 Jan 2017). The "as of" drop-down is grouped with the top half only, so it does not filter the bottom charts.
+
+**Why:** One Monday shows how the tools behave on a real decision day; the whole period shows how good they are. Forecast and last-year errors are compared on the same nights only (nights with a reliable last-year figure). Missed raises are shown as shares of decisions, not counts, because each night is re-decided every day before arrival.
