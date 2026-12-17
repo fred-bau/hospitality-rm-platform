@@ -212,5 +212,17 @@ How the course methods map onto this project:
 
 Walk cost used for overbooking: about 2–2.5 × the room rate (default 2.25). That covers the replacement room, often at the other hotel's BAR or above on a sold-out night, transport, a goodwill gesture, and the risk of losing a returning guest.
 
+## What this project cannot measure
+
+- **Competitors and the market.** No competitor rates or market data, so results are compared with last year and with simple rules, not with the market. A hotel can beat last year and still lose market share.
+- **How guests react to price.** Only completed bookings are recorded, not guests who saw a price and did not book. The effect of a price change on demand (elasticity) can't be measured; the pricing rules are judged by a backtest instead.
+- **Total revenue and profit.** Only room revenue is available. Groups, tour operators and corporate contracts are often sold at low rates or low commission in exchange for F&B and event spend, which this data does not contain. Their value here is understated.
+- **Real commissions.** Distribution costs are assumptions (decision 050).
+
+Details: decision 053.
+## Dashboard
+Page 1/6: Performance overview, accessible via: 
+https://datastudio.google.com/reporting/206e60f6-d845-4c41-b95b-36d94e99af87
+
 ## Decisions
 See [DECISIONS.md](DECISIONS.md) for the main design choices and why they were made.
