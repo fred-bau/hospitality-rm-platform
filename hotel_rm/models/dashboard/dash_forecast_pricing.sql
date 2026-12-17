@@ -40,7 +40,9 @@ backtest as (
         challenger_action,
         decision_grade,
         naive_grade,
-        challenger_grade
+        challenger_grade,
+        close_discounts_grade,
+        min_stay_grade
     from {{ ref('rpt_recommendation_backtest') }}
 
 )
@@ -78,7 +80,9 @@ select
     b.challenger_action,
     b.decision_grade,
     b.naive_grade,
-    b.challenger_grade
+    b.challenger_grade,
+    b.close_discounts_grade,
+    b.min_stay_grade
 
 from forecast as f
 inner join {{ ref('dim_hotel') }} as h
