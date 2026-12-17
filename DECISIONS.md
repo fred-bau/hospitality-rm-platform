@@ -368,3 +368,14 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** dash_overbooking holds two row types: 'night' (shrinkage per complete night, and for nearly full 2017 nights the value of the fixed, rolling rule and rolling cautious levels) and 'level' (the overbooking curve, levels 0–30). Each chart filters on row_type.
 
 **Why:** One data source lets the hotel selector filter every chart on the page. The value per night uses the same logic as rpt_overbooking (rooms filled minus 2.25 × walks, in room rates). Check: the table reproduces the earlier results exactly (city −176 / +473 / +612, resort +195 / +177 / +143).
+
+## 053 – What this dataset cannot answer (2026-12-16)
+
+**Decision:** Three questions central to revenue management are left out of the analysis and named as limits rather than estimated: competitor and market context, price elasticity, and total revenue and profit.
+
+**Why:**
+- **Competitor and market context.** The data holds two hotels and nothing about their competitors: no rate shops, no market occupancy, no STR-style indices (MPI, ARI, RGI). A rising RevPAR can therefore not be told apart from a rising market. Every "better than last year" on the dashboard is an internal comparison only.
+- **Price elasticity and lost demand.** The data records bookings that were made, not guests who saw a price and left (no denials, regrets or website searches). The effect of a price change on demand cannot be measured, so the pricing rules use demand bands and forecast signals rather than an estimated price-response curve. Their quality is judged by the backtest, not by elasticity.
+- **Total revenue and profit.** Only room revenue is recorded: no food and beverage, spa, parking or meeting-room spend, and no costs. This matters most for business that looks weak on rooms alone. Groups, tour operators and corporate or MICE contracts are often accepted at low room rates or with little or no commission because the hotel expects F&B and event spend in return. In this project such segments can look unprofitable (low net ADR, high releases) when their total contribution may be positive. The meal-plan field shows whether meals were booked, not what was spent. TRevPAR, GOPPAR and a full displacement analysis including ancillary spend are therefore out of reach.
+
+**Consequence:** Segment and group conclusions are stated in room-revenue terms only. Track B (Apaleo demo properties) is the place to add rate shopping and ancillary revenue where the systems provide them.
