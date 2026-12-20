@@ -379,3 +379,9 @@ Each entry: what was decided, why, and what else was considered.
 - **Total revenue and profit.** Only room revenue is recorded: no food and beverage, spa, parking or meeting-room spend, and no costs. This matters most for business that looks weak on rooms alone. Groups, tour operators and corporate or MICE contracts are often accepted at low room rates or with little or no commission because the hotel expects F&B and event spend in return. In this project such segments can look unprofitable (low net ADR, high releases) when their total contribution may be positive. The meal-plan field shows whether meals were booked, not what was spent. TRevPAR, GOPPAR and a full displacement analysis including ancillary spend are therefore out of reach.
 
 **Consequence:** Segment and group conclusions are stated in room-revenue terms only. Track B (Apaleo demo properties) is the place to add rate shopping and ancillary revenue where the systems provide them.
+
+## 054 – Stay patterns page: room-night mix, upgrade proxy (2026-12-19)
+
+**Decision:** dash_stay_patterns holds 'night' rows (from rpt_daily_performance) and 'mix' rows (stayed room nights by segment, customer type, room types and length-of-stay band). Weekend means Friday and Saturday nights, as on the performance page. Length of stay and room moves are counted per arrival, not per night. An upgrade is a move to a room type with a higher average nightly rate at that hotel.
+
+**Why:** The dataset labels room types with letters and does not say which is better, so the average rate is used as a proxy for category. It may rank a larger room above a better one. Check: room nights and ADR in the two row types match exactly (city 134,899 at €106.5, resort 119,375 at €96.5).
