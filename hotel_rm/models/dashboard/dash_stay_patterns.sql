@@ -13,6 +13,7 @@ with daily as (
         stay_date,
         weekday_name,
         is_weekend_night,
+        season,
         mod(extract(dayofweek from stay_date) + 5, 7) + 1 as weekday_number,  -- Monday = 1
         rooms_available,
         rooms_sold,
@@ -83,6 +84,7 @@ mix_rows as (
         d.weekday_number,
         d.weekday_name,
         d.is_weekend_night,
+        d.season,
         r.market_segment,
         r.customer_type,
         r.reserved_room_type,
@@ -91,6 +93,12 @@ mix_rows as (
         cast(null as int64) as rooms_available,
         count(*) as room_nights,
         cast(sum(if(not r.is_rate_outlier, r.night_rate, 0)) as float64) as room_revenue,
+        cast(null as int64) as weekday_room_nights,
+        cast(null as int64) as weekend_room_nights,
+        cast(null as int64) as weekday_rooms_available,
+        cast(null as int64) as weekend_rooms_available,
+        cast(null as float64) as weekday_room_revenue,
+        cast(null as float64) as weekend_room_revenue,
         countif(r.stay_date = r.arrival_date) as arrivals,
         sum(if(r.stay_date = r.arrival_date, r.total_nights, 0)) as arrival_stay_nights,
         countif(r.stay_date = r.arrival_date
@@ -104,7 +112,7 @@ mix_rows as (
         on d.hotel = r.hotel
        and d.stay_date = r.stay_date
     group by
-        r.hotel, r.stay_date, d.weekday_number, d.weekday_name, d.is_weekend_night,
+        r.hotel, r.stay_date, d.weekday_number, d.weekday_name, d.is_weekend_night, d.season,
         r.market_segment, r.customer_type, r.reserved_room_type, r.assigned_room_type,
         r.length_of_stay_band
 
@@ -119,6 +127,7 @@ night_rows as (
         weekday_number,
         weekday_name,
         is_weekend_night,
+        season,
         cast(null as string) as market_segment,
         cast(null as string) as customer_type,
         cast(null as string) as reserved_room_type,
@@ -127,6 +136,12 @@ night_rows as (
         rooms_available,
         rooms_sold as room_nights,
         cast(room_revenue as float64) as room_revenue,
+        if(not is_weekend_night, rooms_sold, 0) as weekday_room_nights,
+        if(is_weekend_night, rooms_sold, 0) as weekend_room_nights,
+        if(not is_weekend_night, rooms_available, 0) as weekday_rooms_available,
+        if(is_weekend_night, rooms_available, 0) as weekend_rooms_available,
+        cast(if(not is_weekend_night, room_revenue, 0) as float64) as weekday_room_revenue,
+        cast(if(is_weekend_night, room_revenue, 0) as float64) as weekend_room_revenue,
         cast(null as int64) as arrivals,
         cast(null as int64) as arrival_stay_nights,
         cast(null as int64) as arrivals_moved,
