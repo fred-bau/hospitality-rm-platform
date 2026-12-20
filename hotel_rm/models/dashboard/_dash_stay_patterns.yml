@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: dash_stay_patterns
+    description: >
+      Dashboard page 7 (stay patterns). Two row types so the hotel selector filters the whole
+      page: 'night' rows (capacity, rooms sold and revenue per night, from rpt_daily_performance)
+      and 'mix' rows (room nights of stays by segment, customer type, room types and
+      length-of-stay band, with arrival-based length of stay and room moves). Upgrades use a
+      proxy: room types ranked by average nightly rate per hotel. Stays only, complete nights.
+    columns:
+      - name: stay_pattern_row_id
+        data_tests:
+          - unique
+          - not_null
+      - name: row_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['night', 'mix']
+      - name: weekday_label
+        description: Night of the week with a sort prefix, e.g. '1) Monday'.s
