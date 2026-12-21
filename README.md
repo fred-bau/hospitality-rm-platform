@@ -218,6 +218,7 @@ Walk cost used for overbooking: about 2–2.5 × the room rate (default 2.25). T
 - **How guests react to price.** Only completed bookings are recorded, not guests who saw a price and did not book. The effect of a price change on demand (elasticity) can't be measured; the pricing rules are judged by a backtest instead.
 - **Total revenue and profit.** Only room revenue is available. Groups, tour operators and corporate contracts are often sold at low rates or low commission in exchange for F&B and event spend, which this data does not contain. Their value here is understated.
 - **Real commissions.** Distribution costs are assumptions (decision 050).
+- **Room capacity and room categories.** The dataset gives neither the number of rooms nor room names. Capacity is the busiest night (decision 024); a check by room type suggests it could be up to ~11% higher, which would make absolute occupancy levels lower but leaves comparisons unchanged. Room types are anonymous codes, compared by an estimated demand index (decision 055).
 
 Details: decision 053.
 ## Dashboard
