@@ -125,6 +125,7 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** Each hotel's assumed room count is the most rooms occupied on any night by stays that took place: resort 187, city 226. Calculated in `dim_hotel`, not typed in.
 **Why:** The dataset has no room count. The busiest night is a lower bound, and it sits only 2–4 rooms above the 95th percentile (183 and 224), a ceiling that suggests full hotels. Implied average occupancy (about 80% resort, 75% city) is plausible.
 **Considered:** A fixed number typed into the seed (no basis in the data); a buffer above the busiest night (arbitrary).
+**Check (2026-12-21):** Summing each room type's peak night gives 252 (city) and 210 (resort), about 11% above the assumed capacity. That would imply more rooms, but no night ever exceeds 226 / 187, and the busiest nights cluster just below those values, which looks like a hotel that is full. The type peaks are more likely inflated: the dataset gives one assigned room type per booking (moves during a stay count under one type) and room-type codes may not map to fixed physical rooms. The capacity in this decision is kept; if it were too low, absolute occupancy would be overstated by up to ~11%, while comparisons over time and between hotels are unaffected.
 
 ## 025 – Pickup forecast: method, test split and accuracy measure (2026-12-03)
 
@@ -385,3 +386,11 @@ Each entry: what was decided, why, and what else was considered.
 **Decision:** dash_stay_patterns holds 'night' rows (from rpt_daily_performance) and 'mix' rows (stayed room nights by segment, customer type, room types and length-of-stay band). Weekend means Friday and Saturday nights, as on the performance page. Length of stay and room moves are counted per arrival, not per night. An upgrade is a move to a room type with a higher average nightly rate at that hotel.
 
 **Why:** The dataset labels room types with letters and does not say which is better, so the average rate is used as a proxy for category. It may rank a larger room above a better one. Check: room nights and ADR in the two row types match exactly (city 134,899 at €106.5, resort 119,375 at €96.5).
+
+## 055 – Room-type demand index from estimated inventory (2026-12-21)
+
+**Decision:** Room types are compared by a demand index: each type's share of stayed room nights divided by its share of rooms. Rooms per type are estimated as the most rooms of that type occupied on any single night (assigned room type, complete nights).
+
+**Why:** A type's share of room nights mostly reflects how many rooms it has, so raw shares favour the largest category. The dataset has no inventory per type. The busiest night per type is a lower bound for its room count; the hotel's single fullest night is not used, because types that were not full that night would be undercounted.
+
+**Limits:** Room types are anonymous codes, and booked and assigned codes differ. The estimated inventories add up to more than the assumed capacity (see the check under decision 024), so they may be inflated; the index shows the direction of demand by type, not exact values.
