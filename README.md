@@ -69,6 +69,8 @@ The city hotel's cancellation rate matches the European average of its time: a D
 
 **Seasonality (2016).** The resort earns its year in July and August: ADR rises from 51 in February to 181 in August, and August RevPAR (175) exceeds anything the city hotel reaches. In June and October the resort is almost as full as in August (93–96%) at half the rate or less, a clear pricing opportunity. The city hotel is 93–97% full from July to October with a steadier ADR (79–119 over the year). Occupancy levels depend on the room-count assumption (decision 024); ADR does not.
 
+- **Room types:** relative to their size, standard room types are in highest demand, while premium types run at roughly 40–65% occupancy, yet still earn more per room per night. Empty premium rooms explain why so many guests are upgraded; selling those upgrades would turn a courtesy into revenue (decision 055).
+
 ### Overbooking: how many rooms to sell beyond capacity
 
 Method (Cornell rule): keep accepting reservations beyond capacity while the chance of walking that extra guest stays below R ÷ (R + D), with walk cost D = 2.25 × the room rate, a threshold of about 0.31. "Shrinkage" is the number of rooms on the books 7 days before arrival that never became a stay (late cancellations, no-shows, released holds). Learned from nearly full nights (80%+ booked 7 days out).
